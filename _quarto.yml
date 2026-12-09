@@ -23,6 +23,7 @@ book:
     - chapters/mds.qmd
     - exercises/exercices-mds.qmd
     - chapters/t-SNE.qmd
+    - exercises/exercices-tsne.qmd
   #  - projects/ica_em.qmd
     - references.qmd
 

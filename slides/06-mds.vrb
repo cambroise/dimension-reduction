@@ -1,0 +1,207 @@
+\frametitle{Exercise: Classical MDS implementation in Python}
+\phantomsection\label{exercise-classical-mds-implementation-in-python}
+Implement classical MDS (PCoA) from scratch using NumPy and apply it to
+the Ekman color similarity dataset. The Ekman dataset contains pairwise
+similarities between 14 spectral colors (wavelengths 434--674 nm), rated
+by 31 subjects on a 0--4 scale.
+
+\begin{enumerate}
+\tightlist
+\item
+  Starting from a similarity matrix \(S\), convert to a dissimilarity
+  matrix using \(\delta_{ij} = \sqrt{1 - s_{ij}}\).
+\item
+  Implement the double-centering step and eigendecomposition.
+\item
+  Project onto the first 2 principal coordinates and visualize.
+\item
+  Compare with \texttt{sklearn.manifold.MDS} to validate your
+  implementation.
+\end{enumerate}
+
+\begin{tcolorbox}[enhanced jigsaw, colbacktitle=quarto-callout-tip-color!10!white, opacityback=0, arc=.35mm, leftrule=.75mm, toptitle=1mm, breakable, toprule=.15mm, left=2mm, colframe=quarto-callout-tip-color-frame, opacitybacktitle=0.6, bottomtitle=1mm, coltitle=black, titlerule=0mm, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solution}, colback=white, bottomrule=.15mm]
+
+\begin{block}{Ekman data and dissimilarity conversion}
+\phantomsection\label{ekman-data-and-dissimilarity-conversion}
+\begin{Shaded}
+\begin{Highlighting}[]
+\ImportTok{import}\NormalTok{ numpy }\ImportTok{as}\NormalTok{ np}
+\ImportTok{import}\NormalTok{ matplotlib.pyplot }\ImportTok{as}\NormalTok{ plt}
+\ImportTok{from}\NormalTok{ sklearn.manifold }\ImportTok{import}\NormalTok{ MDS}
+
+\CommentTok{\# Ekman similarity matrix (14 colors, upper triangle = similarities in [0,1])}
+\CommentTok{\# Wavelengths from 434 to 674 nm}
+\NormalTok{wavelengths }\OperatorTok{=}\NormalTok{ [}\DecValTok{434}\NormalTok{, }\DecValTok{445}\NormalTok{, }\DecValTok{465}\NormalTok{, }\DecValTok{472}\NormalTok{, }\DecValTok{490}\NormalTok{, }\DecValTok{504}\NormalTok{, }\DecValTok{537}\NormalTok{, }\DecValTok{555}\NormalTok{, }\DecValTok{584}\NormalTok{, }\DecValTok{600}\NormalTok{, }\DecValTok{610}\NormalTok{, }\DecValTok{628}\NormalTok{, }\DecValTok{651}\NormalTok{, }\DecValTok{674}\NormalTok{]}
+
+\NormalTok{ekman\_sim }\OperatorTok{=}\NormalTok{ np.array([}
+\NormalTok{    [}\FloatTok{1.00}\NormalTok{, }\FloatTok{0.86}\NormalTok{, }\FloatTok{0.42}\NormalTok{, }\FloatTok{0.42}\NormalTok{, }\FloatTok{0.18}\NormalTok{, }\FloatTok{0.06}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.09}\NormalTok{, }\FloatTok{0.12}\NormalTok{, }\FloatTok{0.13}\NormalTok{, }\FloatTok{0.16}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.86}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.50}\NormalTok{, }\FloatTok{0.44}\NormalTok{, }\FloatTok{0.22}\NormalTok{, }\FloatTok{0.09}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.06}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.10}\NormalTok{, }\FloatTok{0.11}\NormalTok{, }\FloatTok{0.12}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.42}\NormalTok{, }\FloatTok{0.50}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.81}\NormalTok{, }\FloatTok{0.47}\NormalTok{, }\FloatTok{0.17}\NormalTok{, }\FloatTok{0.10}\NormalTok{, }\FloatTok{0.08}\NormalTok{, }\FloatTok{0.01}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.01}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.01}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.42}\NormalTok{, }\FloatTok{0.44}\NormalTok{, }\FloatTok{0.81}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.54}\NormalTok{, }\FloatTok{0.23}\NormalTok{, }\FloatTok{0.14}\NormalTok{, }\FloatTok{0.10}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.03}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.18}\NormalTok{, }\FloatTok{0.22}\NormalTok{, }\FloatTok{0.47}\NormalTok{, }\FloatTok{0.54}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.59}\NormalTok{, }\FloatTok{0.28}\NormalTok{, }\FloatTok{0.20}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.04}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.06}\NormalTok{, }\FloatTok{0.09}\NormalTok{, }\FloatTok{0.17}\NormalTok{, }\FloatTok{0.23}\NormalTok{, }\FloatTok{0.59}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.55}\NormalTok{, }\FloatTok{0.35}\NormalTok{, }\FloatTok{0.08}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.03}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.07}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.10}\NormalTok{, }\FloatTok{0.14}\NormalTok{, }\FloatTok{0.28}\NormalTok{, }\FloatTok{0.55}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.68}\NormalTok{, }\FloatTok{0.19}\NormalTok{, }\FloatTok{0.09}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.05}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.04}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.08}\NormalTok{, }\FloatTok{0.10}\NormalTok{, }\FloatTok{0.20}\NormalTok{, }\FloatTok{0.35}\NormalTok{, }\FloatTok{0.68}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.36}\NormalTok{, }\FloatTok{0.22}\NormalTok{, }\FloatTok{0.13}\NormalTok{, }\FloatTok{0.08}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.06}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.02}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.01}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.08}\NormalTok{, }\FloatTok{0.19}\NormalTok{, }\FloatTok{0.36}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.70}\NormalTok{, }\FloatTok{0.53}\NormalTok{, }\FloatTok{0.30}\NormalTok{, }\FloatTok{0.22}\NormalTok{, }\FloatTok{0.14}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.07}\NormalTok{, }\FloatTok{0.06}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.09}\NormalTok{, }\FloatTok{0.22}\NormalTok{, }\FloatTok{0.70}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.82}\NormalTok{, }\FloatTok{0.58}\NormalTok{, }\FloatTok{0.37}\NormalTok{, }\FloatTok{0.27}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.09}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.01}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.13}\NormalTok{, }\FloatTok{0.53}\NormalTok{, }\FloatTok{0.82}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.76}\NormalTok{, }\FloatTok{0.58}\NormalTok{, }\FloatTok{0.32}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.12}\NormalTok{, }\FloatTok{0.10}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.08}\NormalTok{, }\FloatTok{0.30}\NormalTok{, }\FloatTok{0.58}\NormalTok{, }\FloatTok{0.76}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.78}\NormalTok{, }\FloatTok{0.55}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.13}\NormalTok{, }\FloatTok{0.11}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.22}\NormalTok{, }\FloatTok{0.37}\NormalTok{, }\FloatTok{0.58}\NormalTok{, }\FloatTok{0.78}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.72}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.16}\NormalTok{, }\FloatTok{0.12}\NormalTok{, }\FloatTok{0.01}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.06}\NormalTok{, }\FloatTok{0.14}\NormalTok{, }\FloatTok{0.27}\NormalTok{, }\FloatTok{0.32}\NormalTok{, }\FloatTok{0.55}\NormalTok{, }\FloatTok{0.72}\NormalTok{, }\FloatTok{1.00}\NormalTok{],}
+\NormalTok{])}
+
+\CommentTok{\# Convert similarities to dissimilarities}
+\NormalTok{delta }\OperatorTok{=}\NormalTok{ np.sqrt(}\DecValTok{1} \OperatorTok{{-}}\NormalTok{ ekman\_sim)}
+\NormalTok{np.fill\_diagonal(delta, }\FloatTok{0.0}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+\end{block}
+
+\begin{block}{Classical MDS from scratch}
+\phantomsection\label{classical-mds-from-scratch}
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{def}\NormalTok{ classical\_mds(delta, k}\OperatorTok{=}\DecValTok{2}\NormalTok{):}
+    \CommentTok{"""}
+\CommentTok{    Classical MDS (PCoA) from a dissimilarity matrix.}
+
+\CommentTok{    Parameters}
+\CommentTok{    {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{    delta : (n, n) array of dissimilarities}
+\CommentTok{    k     : number of dimensions for the embedding}
+
+\CommentTok{    Returns}
+\CommentTok{    {-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{    Y : (n, k) array of embedded coordinates}
+\CommentTok{    eigenvalues : all eigenvalues of the double{-}centered matrix}
+\CommentTok{    """}
+\NormalTok{    n }\OperatorTok{=}\NormalTok{ delta.shape[}\DecValTok{0}\NormalTok{]}
+\NormalTok{    D2 }\OperatorTok{=}\NormalTok{ delta }\OperatorTok{**} \DecValTok{2}
+
+    \CommentTok{\# Double centering}
+\NormalTok{    J }\OperatorTok{=}\NormalTok{ np.eye(n) }\OperatorTok{{-}}\NormalTok{ np.ones((n, n)) }\OperatorTok{/}\NormalTok{ n}
+\NormalTok{    B }\OperatorTok{=} \OperatorTok{{-}}\FloatTok{0.5} \OperatorTok{*}\NormalTok{ J }\OperatorTok{@}\NormalTok{ D2 }\OperatorTok{@}\NormalTok{ J}
+
+    \CommentTok{\# Eigendecomposition (sorted descending)}
+\NormalTok{    eigenvalues, eigenvectors }\OperatorTok{=}\NormalTok{ np.linalg.eigh(B)}
+\NormalTok{    idx }\OperatorTok{=}\NormalTok{ np.argsort(eigenvalues)[::}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}
+\NormalTok{    eigenvalues }\OperatorTok{=}\NormalTok{ eigenvalues[idx]}
+\NormalTok{    eigenvectors }\OperatorTok{=}\NormalTok{ eigenvectors[:, idx]}
+
+    \CommentTok{\# Keep positive eigenvalues only for embedding}
+\NormalTok{    lam\_k }\OperatorTok{=}\NormalTok{ np.maximum(eigenvalues[:k], }\DecValTok{0}\NormalTok{)}
+\NormalTok{    Y }\OperatorTok{=}\NormalTok{ eigenvectors[:, :k] }\OperatorTok{*}\NormalTok{ np.sqrt(lam\_k)}
+    \ControlFlowTok{return}\NormalTok{ Y, eigenvalues}
+
+\NormalTok{Y\_mds, eigenvalues }\OperatorTok{=}\NormalTok{ classical\_mds(delta, k}\OperatorTok{=}\DecValTok{2}\NormalTok{)}
+
+\BuiltInTok{print}\NormalTok{(}\StringTok{"Top 5 eigenvalues:"}\NormalTok{, np.}\BuiltInTok{round}\NormalTok{(eigenvalues[:}\DecValTok{5}\NormalTok{], }\DecValTok{4}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Top 5 eigenvalues: [1.5471 1.0396 0.6417 0.5535 0.3497]
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\BuiltInTok{print}\NormalTok{(}\StringTok{"Variance explained by 2D:"}\NormalTok{, }\SpecialStringTok{f"}\SpecialCharTok{\{}\NormalTok{eigenvalues[:}\DecValTok{2}\NormalTok{]}\SpecialCharTok{.}\BuiltInTok{sum}\NormalTok{() }\OperatorTok{/}\NormalTok{ eigenvalues[eigenvalues }\OperatorTok{\textgreater{}} \DecValTok{0}\NormalTok{]}\SpecialCharTok{.}\BuiltInTok{sum}\NormalTok{()}\SpecialCharTok{:.1\%\}}\SpecialStringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Variance explained by 2D: 50.7%
+\end{verbatim}
+\end{block}
+
+\begin{block}{Visualization}
+\phantomsection\label{visualization}
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Map wavelengths to approximate RGB colors for plotting}
+\KeywordTok{def}\NormalTok{ wavelength\_to\_rgb(wl):}
+    \CommentTok{"""Very rough conversion of wavelength (nm) to an RGB tuple."""}
+    \ControlFlowTok{if}\NormalTok{ wl }\OperatorTok{\textless{}} \DecValTok{450}\NormalTok{:}
+\NormalTok{        r, g, b }\OperatorTok{=} \FloatTok{0.5}\NormalTok{, }\FloatTok{0.0}\NormalTok{, }\FloatTok{1.0}
+    \ControlFlowTok{elif}\NormalTok{ wl }\OperatorTok{\textless{}} \DecValTok{490}\NormalTok{:}
+\NormalTok{        r, g, b }\OperatorTok{=} \FloatTok{0.0}\NormalTok{, }\FloatTok{0.0}\NormalTok{, }\FloatTok{1.0}
+    \ControlFlowTok{elif}\NormalTok{ wl }\OperatorTok{\textless{}} \DecValTok{510}\NormalTok{:}
+\NormalTok{        r, g, b }\OperatorTok{=} \FloatTok{0.0}\NormalTok{, }\FloatTok{1.0}\NormalTok{, }\FloatTok{1.0}
+    \ControlFlowTok{elif}\NormalTok{ wl }\OperatorTok{\textless{}} \DecValTok{560}\NormalTok{:}
+\NormalTok{        r, g, b }\OperatorTok{=} \FloatTok{0.0}\NormalTok{, }\FloatTok{1.0}\NormalTok{, }\FloatTok{0.0}
+    \ControlFlowTok{elif}\NormalTok{ wl }\OperatorTok{\textless{}} \DecValTok{590}\NormalTok{:}
+\NormalTok{        r, g, b }\OperatorTok{=} \FloatTok{1.0}\NormalTok{, }\FloatTok{1.0}\NormalTok{, }\FloatTok{0.0}
+    \ControlFlowTok{elif}\NormalTok{ wl }\OperatorTok{\textless{}} \DecValTok{625}\NormalTok{:}
+\NormalTok{        r, g, b }\OperatorTok{=} \FloatTok{1.0}\NormalTok{, }\FloatTok{0.5}\NormalTok{, }\FloatTok{0.0}
+    \ControlFlowTok{else}\NormalTok{:}
+\NormalTok{        r, g, b }\OperatorTok{=} \FloatTok{1.0}\NormalTok{, }\FloatTok{0.0}\NormalTok{, }\FloatTok{0.0}
+    \ControlFlowTok{return}\NormalTok{ (r, g, b)}
+
+\NormalTok{colors }\OperatorTok{=}\NormalTok{ [wavelength\_to\_rgb(w) }\ControlFlowTok{for}\NormalTok{ w }\KeywordTok{in}\NormalTok{ wavelengths]}
+
+\NormalTok{fig, ax }\OperatorTok{=}\NormalTok{ plt.subplots(figsize}\OperatorTok{=}\NormalTok{(}\DecValTok{7}\NormalTok{, }\DecValTok{6}\NormalTok{))}
+\ControlFlowTok{for}\NormalTok{ i, (wl, col) }\KeywordTok{in} \BuiltInTok{enumerate}\NormalTok{(}\BuiltInTok{zip}\NormalTok{(wavelengths, colors)):}
+\NormalTok{    ax.scatter(Y\_mds[i, }\DecValTok{0}\NormalTok{], Y\_mds[i, }\DecValTok{1}\NormalTok{], color}\OperatorTok{=}\NormalTok{col, s}\OperatorTok{=}\DecValTok{120}\NormalTok{, edgecolors}\OperatorTok{=}\StringTok{\textquotesingle{}k\textquotesingle{}}\NormalTok{, zorder}\OperatorTok{=}\DecValTok{3}\NormalTok{)}
+\NormalTok{    ax.annotate(}\SpecialStringTok{f"}\SpecialCharTok{\{}\NormalTok{wl}\SpecialCharTok{\}}\SpecialStringTok{ nm"}\NormalTok{, (Y\_mds[i, }\DecValTok{0}\NormalTok{], Y\_mds[i, }\DecValTok{1}\NormalTok{]),}
+\NormalTok{                textcoords}\OperatorTok{=}\StringTok{"offset points"}\NormalTok{, xytext}\OperatorTok{=}\NormalTok{(}\DecValTok{6}\NormalTok{, }\DecValTok{4}\NormalTok{), fontsize}\OperatorTok{=}\DecValTok{8}\NormalTok{)}
+\NormalTok{ax.set\_xlabel(}\StringTok{"MDS dimension 1"}\NormalTok{)}
+\NormalTok{ax.set\_ylabel(}\StringTok{"MDS dimension 2"}\NormalTok{)}
+\NormalTok{ax.set\_title(}\StringTok{"Classical MDS of Ekman color similarities"}\NormalTok{)}
+\NormalTok{plt.tight\_layout()}
+\NormalTok{plt.show()}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{06-mds_files/figure-beamer/unnamed-chunk-6-1.pdf}}
+\end{block}
+
+\begin{block}{Validation with scikit-learn}
+\phantomsection\label{validation-with-scikit-learn}
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{mds\_sklearn }\OperatorTok{=}\NormalTok{ MDS(n\_components}\OperatorTok{=}\DecValTok{2}\NormalTok{, dissimilarity}\OperatorTok{=}\StringTok{\textquotesingle{}precomputed\textquotesingle{}}\NormalTok{, random\_state}\OperatorTok{=}\DecValTok{0}\NormalTok{, normalized\_stress}\OperatorTok{=}\VariableTok{False}\NormalTok{)}
+\NormalTok{Y\_sk }\OperatorTok{=}\NormalTok{ mds\_sklearn.fit\_transform(delta)}
+
+\NormalTok{fig, axes }\OperatorTok{=}\NormalTok{ plt.subplots(}\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{, figsize}\OperatorTok{=}\NormalTok{(}\DecValTok{12}\NormalTok{, }\DecValTok{5}\NormalTok{))}
+\ControlFlowTok{for}\NormalTok{ ax, Y, title }\KeywordTok{in} \BuiltInTok{zip}\NormalTok{(axes, [Y\_mds, Y\_sk], [}\StringTok{"Classical MDS (from scratch)"}\NormalTok{, }\StringTok{"sklearn MDS (metric)"}\NormalTok{]):}
+    \ControlFlowTok{for}\NormalTok{ i, (wl, col) }\KeywordTok{in} \BuiltInTok{enumerate}\NormalTok{(}\BuiltInTok{zip}\NormalTok{(wavelengths, colors)):}
+\NormalTok{        ax.scatter(Y[i, }\DecValTok{0}\NormalTok{], Y[i, }\DecValTok{1}\NormalTok{], color}\OperatorTok{=}\NormalTok{col, s}\OperatorTok{=}\DecValTok{120}\NormalTok{, edgecolors}\OperatorTok{=}\StringTok{\textquotesingle{}k\textquotesingle{}}\NormalTok{, zorder}\OperatorTok{=}\DecValTok{3}\NormalTok{)}
+\NormalTok{        ax.annotate(}\SpecialStringTok{f"}\SpecialCharTok{\{}\NormalTok{wl}\SpecialCharTok{\}}\SpecialStringTok{"}\NormalTok{, (Y[i, }\DecValTok{0}\NormalTok{], Y[i, }\DecValTok{1}\NormalTok{]),}
+\NormalTok{                    textcoords}\OperatorTok{=}\StringTok{"offset points"}\NormalTok{, xytext}\OperatorTok{=}\NormalTok{(}\DecValTok{5}\NormalTok{, }\DecValTok{3}\NormalTok{), fontsize}\OperatorTok{=}\DecValTok{8}\NormalTok{)}
+\NormalTok{    ax.set\_title(title)}
+\NormalTok{    ax.set\_xlabel(}\StringTok{"Dim 1"}\NormalTok{)}
+\NormalTok{    ax.set\_ylabel(}\StringTok{"Dim 2"}\NormalTok{)}
+\NormalTok{plt.tight\_layout()}
+\NormalTok{plt.show()}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{06-mds_files/figure-beamer/unnamed-chunk-7-3.pdf}}
+\end{block}
+
+\begin{block}{Remarks}
+\phantomsection\label{remarks-2}
+\begin{enumerate}
+\tightlist
+\item
+  \textbf{Double centering} converts the squared dissimilarity matrix
+  into the Gram matrix \(B = -\frac{1}{2}JD^2J\), whose
+  eigendecomposition directly yields the embedding.
+\item
+  \textbf{Positive eigenvalues only}: when dissimilarities are not
+  perfectly Euclidean, some eigenvalues are negative. Retaining only
+  positive ones gives a valid (if approximate) embedding.
+\item
+  \textbf{Circular structure}: the Ekman color data embeds onto a
+  roughly circular arc, reflecting the spectral ordering of wavelengths
+  --- colors close in wavelength are similar, and the embedding captures
+  this topology.
+\item
+  \textbf{Equivalence with PCA}: on Euclidean data, classical MDS and
+  PCA yield identical embeddings (up to rotation). Here, the
+  non-Euclidean character of the color similarities means the two
+  methods can differ.
+\end{enumerate}
+
+\end{tcolorbox}
+\end{block}

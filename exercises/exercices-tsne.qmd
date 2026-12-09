@@ -1,0 +1,591 @@
+---
+title: "Practical: PCA, t-SNE and UMAP on Bulk Transcriptomic Data"
+jupyter: python3
+---
+
+## Introduction
+
+This practical reproduces **Figure 3** from @yangDimensionalityReductionUMAP2021,
+which compares four dimensionality reduction methods — PCA, MDS, t-SNE and UMAP — on two real bulk transcriptomic datasets from the Gene Expression Omnibus (GEO):
+
+- **GSE65391** (Pediatric SLE patients and controls): two sequencing **batches** (Batch 1 = 838 samples, Batch 2 = 158 samples). Good methods should separate the batches clearly, revealing a technical artefact that must be corrected before downstream analysis.
+- **GSE64711** (Traumatic injury with hemorrhagic shock): **Control** (N = 17) vs **Trauma** (N = 478) groups. Good methods should segregate these biologically meaningful groups.
+
+The goal is to understand **what each method captures** and why nonlinear methods (t-SNE, UMAP) outperform linear ones (PCA, MDS) for large sample heterogeneity analysis.
+
+> **Note on dataset IDs.** Figure 3B in the paper labels the panel as GSE64711 (visible in the figure title). Use that ID.
+
+---
+
+## Setup
+
+```{python}
+#| label: setup
+#| output: false
+import os
+import urllib.request
+import gzip
+import io
+import warnings
+warnings.filterwarnings('ignore')
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib.patches as mpatches
+from matplotlib.gridspec import GridSpec
+
+from sklearn.decomposition import PCA
+from sklearn.manifold import TSNE, MDS
+from sklearn.preprocessing import StandardScaler
+
+try:
+    import umap
+    HAS_UMAP = True
+except ImportError:
+    print("umap-learn not found. Install with: pip install umap-learn")
+    HAS_UMAP = False
+
+# Reproducibility
+RANDOM_STATE = 42
+```
+
+---
+
+## Helper Functions
+
+### Downloading and Parsing GEO Series Matrix Files
+
+```{python}
+#| label: geo-helpers
+
+def download_geo_matrix(gse_id: str, cache_dir: str = "data/geo") -> str:
+    """
+    Download a GEO series matrix file from NCBI FTP (cached).
+
+    Parameters
+    ----------
+    gse_id : str  e.g. 'GSE65391'
+    cache_dir : str  local directory to cache files
+
+    Returns
+    -------
+    str  path to the local .gz file
+    """
+    os.makedirs(cache_dir, exist_ok=True)
+    num = gse_id[3:]                   # e.g. '65391'
+    prefix = num[:-3] + "nnn"          # e.g. '65nnn'
+    fname = f"{gse_id}_series_matrix.txt.gz"
+    fpath = os.path.join(cache_dir, fname)
+
+    if not os.path.exists(fpath):
+        url = (
+            f"https://ftp.ncbi.nlm.nih.gov/geo/series/"
+            f"GSE{prefix}/{gse_id}/matrix/{fname}"
+        )
+        print(f"Downloading {gse_id} from NCBI FTP...")
+        urllib.request.urlretrieve(url, fpath)
+        print(f"  Saved to {fpath}")
+    else:
+        print(f"  Using cached file: {fpath}")
+    return fpath
+
+
+def parse_geo_matrix(fpath: str):
+    """
+    Parse a GEO series_matrix.txt.gz file.
+
+    Returns
+    -------
+    expr : pd.DataFrame  genes × samples expression matrix
+    meta : dict          sample metadata (key → list of values per sample)
+    """
+    with gzip.open(fpath, "rt") as f:
+        lines = f.readlines()
+
+    meta: dict = {}
+    data_lines: list = []
+    in_data = False
+
+    for line in lines:
+        stripped = line.strip()
+        if stripped == "!series_matrix_table_begin":
+            in_data = True
+            continue
+        if stripped == "!series_matrix_table_end":
+            in_data = False
+            continue
+        if in_data:
+            data_lines.append(line)
+        elif stripped.startswith("!Sample_"):
+            parts = stripped.split("\t")
+            key = parts[0].lstrip("!")
+            vals = [v.strip('"') for v in parts[1:]]
+            if key in meta:
+                # Multiple rows for same key (e.g., characteristics_ch1)
+                if not isinstance(meta[key][0], list):
+                    meta[key] = [meta[key]]
+                meta[key].append(vals)
+            else:
+                meta[key] = vals
+
+    expr = pd.read_csv(
+        io.StringIO("".join(data_lines)), sep="\t", index_col=0
+    )
+    expr = expr.apply(pd.to_numeric, errors="coerce").dropna(how="all")
+    return expr, meta
+
+
+def explore_metadata(meta: dict, n_samples: int = 5) -> None:
+    """Print a summary of sample metadata fields."""
+    print(f"Available metadata fields ({len(meta)} total):\n")
+    for key, vals in meta.items():
+        if isinstance(vals[0], list):
+            # Multiple characteristic rows
+            for row in vals:
+                print(f"  {key}: {row[:n_samples]} ...")
+        else:
+            print(f"  {key}: {vals[:n_samples]} ...")
+    print()
+```
+
+### Preprocessing Gene Expression Data
+
+```{python}
+#| label: preprocess-helpers
+
+def preprocess(expr: pd.DataFrame, n_top_genes: int = 5000) -> np.ndarray:
+    """
+    Standard preprocessing pipeline for bulk transcriptomic data.
+
+    Steps
+    -----
+    1. Transpose so rows = samples, columns = genes.
+    2. Log2(x + 1) transform if data appears to be on a linear scale
+       (median value > 10 suggests non-log counts or intensities).
+    3. Select the `n_top_genes` most variable genes (reduces noise and
+       computation time).
+    4. Z-score standardisation (mean 0, unit variance per gene).
+
+    Returns
+    -------
+    X : np.ndarray  samples × genes
+    """
+    # Samples × genes
+    X = expr.T.copy()
+
+    # Log2 transform if needed
+    median_val = float(X.median().median())
+    if median_val > 10:
+        print(f"  Applying log2(x+1) transform  (median = {median_val:.1f})")
+        X = np.log2(X + 1)
+    else:
+        print(f"  Data appears log-transformed  (median = {median_val:.2f})")
+
+    # Top variable genes
+    gene_var = X.var(axis=0)
+    top_genes = gene_var.nlargest(n_top_genes).index
+    X = X[top_genes]
+    print(f"  Selected {n_top_genes} most variable genes out of {expr.shape[0]}")
+
+    # Standardise
+    X_scaled = StandardScaler().fit_transform(X.values)
+    print(f"  Final matrix shape: {X_scaled.shape}  (samples × genes)")
+    return X_scaled
+```
+
+### Applying the Four Methods
+
+```{python}
+#| label: dim-reduction-helpers
+
+def apply_methods(
+    X: np.ndarray,
+    run_mds: bool = True,
+    random_state: int = RANDOM_STATE
+) -> dict:
+    """
+    Apply PCA, MDS, t-SNE and UMAP to X (samples × features).
+
+    Parameters
+    ----------
+    X          : preprocessed data matrix
+    run_mds    : set False to skip MDS (O(n²) — slow for >500 samples)
+    random_state : for reproducibility
+
+    Returns
+    -------
+    dict mapping method name → 2-D embedding (n_samples × 2)
+    """
+    n = X.shape[0]
+    results = {}
+
+    # 1. PCA — fast linear baseline
+    print("  Running PCA...", end=" ")
+    pca = PCA(n_components=2, random_state=random_state)
+    results["PCA"] = pca.fit_transform(X)
+    print("done")
+
+    # 2. MDS — metric multidimensional scaling
+    if run_mds:
+        print(f"  Running MDS (n={n}, may be slow)...", end=" ")
+        mds = MDS(
+            n_components=2,
+            random_state=random_state,
+            normalized_stress="auto",
+            n_jobs=-1,
+        )
+        results["MDS"] = mds.fit_transform(X)
+        print("done")
+    else:
+        print("  Skipping MDS (run_mds=False)")
+
+    # 3. t-SNE — default sklearn parameters, PCA initialisation
+    #    The paper uses openTSNE; sklearn TSNE gives comparable results.
+    print("  Running t-SNE...", end=" ")
+    tsne = TSNE(
+        n_components=2,
+        init="pca",
+        random_state=random_state,
+        n_jobs=-1,
+    )
+    results["t-SNE"] = tsne.fit_transform(X)
+    print("done")
+
+    # 4. UMAP — default parameters
+    if HAS_UMAP:
+        print("  Running UMAP...", end=" ")
+        reducer = umap.UMAP(
+            n_components=2,
+            random_state=random_state,
+            n_jobs=-1,
+        )
+        results["UMAP"] = reducer.fit_transform(X)
+        print("done")
+    else:
+        print("  UMAP skipped (install umap-learn)")
+
+    return results
+```
+
+### Plotting
+
+```{python}
+#| label: plot-helpers
+
+BLUE   = "#4878CF"   # batch 1 / control
+ORANGE = "#E8703A"   # batch 2 / trauma
+
+def plot_embeddings(
+    results: dict,
+    labels: np.ndarray,
+    label_names: list,
+    title: str,
+    s: int = 8,
+    alpha: float = 0.6,
+) -> plt.Figure:
+    """
+    Plot 2-D embeddings for each method in a 1×4 grid.
+
+    Parameters
+    ----------
+    results     : dict  method → embedding
+    labels      : int array  0 or 1 per sample
+    label_names : list  names for label 0 and label 1
+    title       : str   panel title (e.g. 'A — GSE65391')
+    """
+    methods = [m for m in ["PCA", "MDS", "t-SNE", "UMAP"] if m in results]
+    fig, axes = plt.subplots(1, len(methods), figsize=(4 * len(methods), 3.5))
+    if len(methods) == 1:
+        axes = [axes]
+
+    colors = [BLUE if lab == 0 else ORANGE for lab in labels]
+    n0 = int((labels == 0).sum())
+    n1 = int((labels == 1).sum())
+
+    for ax, method in zip(axes, methods):
+        emb = results[method]
+        ax.scatter(emb[:, 0], emb[:, 1], c=colors, s=s, alpha=alpha, linewidths=0)
+        ax.set_title(method, fontsize=11)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for spine in ax.spines.values():
+            spine.set_linewidth(0.5)
+
+    # Shared legend
+    patches = [
+        mpatches.Patch(color=BLUE,   label=f"{label_names[0]} (N = {n0})"),
+        mpatches.Patch(color=ORANGE, label=f"{label_names[1]} (N = {n1})"),
+    ]
+    fig.legend(
+        handles=patches, loc="lower center", ncol=2,
+        frameon=False, fontsize=9, bbox_to_anchor=(0.5, -0.05)
+    )
+    fig.suptitle(title, fontsize=11, fontweight="bold", x=0.02, ha="left")
+    fig.tight_layout()
+    return fig
+```
+
+---
+
+## Dataset A — Batch Effects: GSE65391
+
+GSE65391 contains microarray expression profiles of peripheral blood mononuclear cells (PBMCs) from pediatric SLE patients and controls, collected in **two batches** (Batch 1: N = 838, Batch 2: N = 158).
+
+```{python}
+#| label: gse65391-download
+fpath_A = download_geo_matrix("GSE65391")
+expr_A, meta_A = parse_geo_matrix(fpath_A)
+print(f"Expression matrix: {expr_A.shape[0]} probes × {expr_A.shape[1]} samples")
+```
+
+### Exploring Metadata
+
+```{python}
+#| label: gse65391-metadata
+explore_metadata(meta_A, n_samples=4)
+```
+
+```{python}
+#| label: gse65391-labels
+# Identify which field encodes batch information.
+# Typical GEO field: 'Sample_characteristics_ch1' may contain 'batch: ...'
+# Inspect all characteristics fields manually if needed:
+
+def find_batch_labels(meta: dict, keyword: str = "batch") -> np.ndarray | None:
+    """Return a 0/1 array extracted from the metadata field containing `keyword`."""
+    for key, vals in meta.items():
+        rows = [vals] if not isinstance(vals[0], list) else vals
+        for row in rows:
+            if any(keyword.lower() in v.lower() for v in row if isinstance(v, str)):
+                # Extract the part after ': '
+                labels_raw = [v.split(":")[-1].strip() if ":" in v else v for v in row]
+                unique = sorted(set(labels_raw))
+                print(f"  Field: {key}")
+                print(f"  Unique values: {unique}")
+                mapping = {v: i for i, v in enumerate(unique)}
+                return np.array([mapping[v] for v in labels_raw]), unique
+    return None, None
+
+labels_A, unique_A = find_batch_labels(meta_A, keyword="batch")
+
+if labels_A is None:
+    # Fallback: use Sample_source_name_ch1 or title to find batch
+    labels_A, unique_A = find_batch_labels(meta_A, keyword="cohort")
+
+# If automatic detection failed, set labels manually by inspecting the metadata above
+if labels_A is None:
+    print("Automatic batch detection failed — set labels manually from the metadata above.")
+    # Example (adjust after inspecting the metadata):
+    # n_samples = expr_A.shape[1]
+    # labels_A = np.array([0]*838 + [1]*158)
+    # unique_A = ['Batch 1', 'Batch 2']
+```
+
+### Preprocessing
+
+```{python}
+#| label: gse65391-preprocess
+print("Preprocessing GSE65391:")
+X_A = preprocess(expr_A, n_top_genes=5000)
+```
+
+### Dimensionality Reduction
+
+```{python}
+#| label: gse65391-dimred
+#| cache: true
+# MDS is O(n²) — with n = 996 it will take a few minutes.
+# Set run_mds=False to skip it if you are short on time.
+print("Applying dimensionality reduction methods to GSE65391:")
+results_A = apply_methods(X_A, run_mds=True)
+```
+
+### Figure 3A — Batch Effects
+
+```{python}
+#| label: fig-3a
+#| fig-cap: "Reproduction of Figure 3A from Yang et al. (2021). GSE65391 visualised with four dimensionality reduction methods. Each point is a sample; colour encodes sequencing batch. Non-linear methods (t-SNE, UMAP) better separate the two batches."
+#| fig-width: 12
+#| fig-height: 4
+
+if labels_A is not None:
+    label_names_A = [f"Batch {i+1}" for i in range(len(unique_A))]
+    fig_A = plot_embeddings(
+        results_A, labels_A, label_names_A,
+        title="A   GSE65391 — Batch effects"
+    )
+    plt.show()
+else:
+    print("Labels not available. Set labels_A manually (see cell above).")
+```
+
+---
+
+## Dataset B — Biological Groups: GSE64711
+
+GSE64711 contains whole-blood gene expression profiles from patients with traumatic injury (hemorrhagic shock) and healthy controls: **Control** (N = 17) and **Trauma** (N = 478).
+
+```{python}
+#| label: gse64711-download
+fpath_B = download_geo_matrix("GSE64711")
+expr_B, meta_B = parse_geo_matrix(fpath_B)
+print(f"Expression matrix: {expr_B.shape[0]} probes × {expr_B.shape[1]} samples")
+```
+
+### Exploring Metadata
+
+```{python}
+#| label: gse64711-metadata
+explore_metadata(meta_B, n_samples=4)
+```
+
+```{python}
+#| label: gse64711-labels
+
+def find_group_labels(meta: dict, keywords: list) -> tuple:
+    """Search metadata for group labels matching any of the given keywords."""
+    for kw in keywords:
+        result, unique = find_batch_labels(meta, keyword=kw)
+        if result is not None:
+            return result, unique
+    return None, None
+
+labels_B, unique_B = find_group_labels(
+    meta_B, keywords=["group", "status", "condition", "trauma", "subject type"]
+)
+
+if labels_B is None:
+    print("Automatic group detection failed — set labels manually from the metadata above.")
+    # Example (adjust after inspecting the metadata):
+    # labels_B = np.array([0]*17 + [1]*478)   # Control = 0, Trauma = 1
+    # unique_B = ['control', 'trauma']
+```
+
+### Preprocessing
+
+```{python}
+#| label: gse64711-preprocess
+print("Preprocessing GSE64711:")
+X_B = preprocess(expr_B, n_top_genes=5000)
+```
+
+### Dimensionality Reduction
+
+```{python}
+#| label: gse64711-dimred
+#| cache: true
+print("Applying dimensionality reduction methods to GSE64711:")
+results_B = apply_methods(X_B, run_mds=True)
+```
+
+### Figure 3B — Biological Groups
+
+```{python}
+#| label: fig-3b
+#| fig-cap: "Reproduction of Figure 3B from Yang et al. (2021). GSE64711 visualised with four dimensionality reduction methods. Each point is a sample; colour encodes clinical group (Control vs Trauma). UMAP and t-SNE provide clearer cluster separation."
+#| fig-width: 12
+#| fig-height: 4
+
+if labels_B is not None:
+    label_names_B = ["Control", "Trauma"]
+    fig_B = plot_embeddings(
+        results_B, labels_B, label_names_B,
+        title="B   GSE64711 — Biological groups (Trauma vs Control)"
+    )
+    plt.show()
+else:
+    print("Labels not available. Set labels_B manually (see cell above).")
+```
+
+---
+
+## Combined Figure 3
+
+```{python}
+#| label: fig-figure3
+#| fig-cap: "Reproduction of Figure 3 from Yang et al. (2021). Top row: batch effects in GSE65391. Bottom row: biological groups in GSE64711."
+#| fig-width: 12
+#| fig-height: 7
+
+if labels_A is not None and labels_B is not None:
+    methods = [m for m in ["PCA", "MDS", "t-SNE", "UMAP"]
+               if m in results_A and m in results_B]
+    n_methods = len(methods)
+
+    fig, axes = plt.subplots(2, n_methods, figsize=(3.5 * n_methods, 6.5))
+
+    row_data = [
+        (results_A, labels_A, ["Batch 1", "Batch 2"],
+         "A   GSE65391 — Batch effects"),
+        (results_B, labels_B, ["Control", "Trauma"],
+         "B   GSE64711 — Biological groups"),
+    ]
+
+    for row_idx, (results, labels, lnames, row_title) in enumerate(row_data):
+        colors = [BLUE if lab == 0 else ORANGE for lab in labels]
+        n0 = int((labels == 0).sum())
+        n1 = int((labels == 1).sum())
+
+        for col_idx, method in enumerate(methods):
+            ax = axes[row_idx, col_idx]
+            emb = results[method]
+            ax.scatter(emb[:, 0], emb[:, 1],
+                       c=colors, s=6, alpha=0.5, linewidths=0)
+            if row_idx == 0:
+                ax.set_title(method, fontsize=11, fontweight="bold")
+            ax.set_xticks([])
+            ax.set_yticks([])
+            for spine in ax.spines.values():
+                spine.set_linewidth(0.4)
+
+            if col_idx == 0:
+                ax.set_ylabel(row_title, fontsize=9, labelpad=6)
+
+        # Row legend
+        patches = [
+            mpatches.Patch(color=BLUE,   label=f"{lnames[0]} (N = {n0})"),
+            mpatches.Patch(color=ORANGE, label=f"{lnames[1]} (N = {n1})"),
+        ]
+        axes[row_idx, -1].legend(
+            handles=patches, loc="upper right",
+            frameon=True, fontsize=8, framealpha=0.8
+        )
+
+    fig.tight_layout(rect=[0, 0, 1, 0.97])
+    plt.show()
+```
+
+---
+
+## Discussion Questions
+
+1. **Batch effects vs biology.** In GSE65391, PCA separates the two batches, but the separation is less distinct than with UMAP or t-SNE. Why might linear projections be less effective at revealing batch structure in large datasets?
+
+2. **Sample size imbalance.** In GSE64711 the control group (N = 17) is much smaller than the trauma group (N = 478). How does this imbalance affect the visual interpretation of each method's embedding?
+
+3. **Global vs local structure.** PCA and MDS preserve global Euclidean distances. t-SNE and UMAP emphasise local neighbourhoods. For detecting batch effects (a global technical drift), which type of structure is more informative? What about detecting rare biological subgroups?
+
+4. **Computational cost.** The paper reports that MDS is the slowest method, especially for large $n$. From your experience running this notebook, confirm this observation. What is the computational complexity of MDS vs t-SNE vs UMAP?
+
+5. **Parameter sensitivity.** Rerun t-SNE with `perplexity=5` and `perplexity=50`. How does the visualisation change? What parameter in UMAP plays a similar role?
+
+6. **Pre-processing effect.** Rerun the analysis without the top-gene filtering step (use all genes). Does the visual structure change? Why is gene selection important for nonlinear methods?
+
+::: {.content-hidden unless-meta="params.solution"}
+::: {.callout-tip title="Discussion hints" collapse="true"}
+
+**Q1.** PCA finds the directions of maximum variance globally. If batch variance is mixed with biological variance along the same principal components, separation is blurred. UMAP and t-SNE focus on local neighbourhood structure, which tends to cluster samples from the same batch tightly even when global variance is shared.
+
+**Q2.** With only 17 controls, they may appear as a small cluster or scattered points. UMAP and t-SNE tend to form compact clusters regardless of cluster size, making the minority class more visible than in PCA (where it is dominated by the majority class variance).
+
+**Q3.** For detecting batch effects (a global drift), global methods like PCA can work, but the signal is often weak. For rare subgroups, local-structure methods (t-SNE, UMAP) are better because they can amplify tight neighbourhoods without requiring them to explain large variance.
+
+**Q4.** MDS requires computing and eigendecomposing an $n \times n$ distance matrix: $O(n^2)$ memory and $O(n^3)$ or $O(n^2 p)$ time. t-SNE with Barnes-Hut approximation is $O(n \log n)$. UMAP is approximately $O(n^{1.14})$ in practice.
+
+**Q5.** Low perplexity (5) creates many small, fragmented clusters with little global structure. High perplexity (50) smears clusters together. In UMAP, `n_neighbors` plays an analogous role: small values capture fine local structure, large values reveal global topology.
+
+**Q6.** Using all genes introduces noise from lowly-expressed or invariant probes, which dilutes the signal. Since t-SNE and UMAP compute pairwise distances in high-dimensional space, noise genes inflate distances uniformly and reduce cluster contrast. Top-gene selection is a standard denoising step for bulk transcriptomics.
+
+:::
+:::

@@ -1,0 +1,1609 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+  ignorenonframetext,
+  aspectratio=169,
+]{beamer}
+\newif\ifbibliography
+\usepackage{pgfpages}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{caption label separator}{: }
+\setbeamercolor{caption name}{fg=normal text.fg}
+\beamertemplatenavigationsymbolsempty
+% remove section numbering
+\setbeamertemplate{part page}{
+  \centering
+  \begin{beamercolorbox}[sep=16pt,center]{part title}
+    \usebeamerfont{part title}\insertpart\par
+  \end{beamercolorbox}
+}
+\setbeamertemplate{section page}{
+  \centering
+  \begin{beamercolorbox}[sep=12pt,center]{section title}
+    \usebeamerfont{section title}\insertsection\par
+  \end{beamercolorbox}
+}
+\setbeamertemplate{subsection page}{
+  \centering
+  \begin{beamercolorbox}[sep=8pt,center]{subsection title}
+    \usebeamerfont{subsection title}\insertsubsection\par
+  \end{beamercolorbox}
+}
+% Prevent slide breaks in the middle of a paragraph
+\widowpenalties 1 10000
+\raggedbottom
+\AtBeginPart{
+  \frame{\partpage}
+}
+\AtBeginSection{
+  \ifbibliography
+  \else
+    \frame{\sectionpage}
+  \fi
+}
+\AtBeginSubsection{
+  \frame{\subsectionpage}
+}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+
+\usetheme[]{Madrid}
+\usecolortheme[]{dolphin}
+\usefonttheme[]{professionalfonts}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{241,243,245}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+\usepackage{caption}
+% Make caption package work with longtable
+\makeatletter
+\def\fnum@table{\tablename~\thetable}
+\makeatother
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+\usepackage{xcolor}
+\definecolor{UEVEblue}{RGB}{65,89,122}
+\definecolor{UEVEorange}{RGB}{217,97,37}
+\setbeamercolor{frametitle}{bg=UEVEblue, fg=white}
+\setbeamercolor{palette primary}{bg=UEVEblue,fg=white}
+\setbeamercolor{palette secondary}{bg=UEVEblue,fg=white}
+\setbeamercolor{palette tertiary}{bg=UEVEblue,fg=white}
+\setbeamercolor{palette quaternary}{bg=UEVEblue,fg=white}
+\setbeamercolor{structure}{fg=UEVEorange}
+\setbeamercolor{section in toc}{fg=UEVEblue}
+\makeatletter
+\@ifpackageloaded{tcolorbox}{}{\usepackage[skins,breakable]{tcolorbox}}
+\@ifpackageloaded{fontawesome5}{}{\usepackage{fontawesome5}}
+\definecolor{quarto-callout-color}{HTML}{909090}
+\definecolor{quarto-callout-note-color}{HTML}{0758E5}
+\definecolor{quarto-callout-important-color}{HTML}{CC1914}
+\definecolor{quarto-callout-warning-color}{HTML}{EB9113}
+\definecolor{quarto-callout-tip-color}{HTML}{00A047}
+\definecolor{quarto-callout-caution-color}{HTML}{FC5300}
+\definecolor{quarto-callout-color-frame}{HTML}{acacac}
+\definecolor{quarto-callout-note-color-frame}{HTML}{4582ec}
+\definecolor{quarto-callout-important-color-frame}{HTML}{d9534f}
+\definecolor{quarto-callout-warning-color-frame}{HTML}{f0ad4e}
+\definecolor{quarto-callout-tip-color-frame}{HTML}{02b875}
+\definecolor{quarto-callout-caution-color-frame}{HTML}{fd7e14}
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Multidimensional Scaling},
+  pdfauthor={Christophe Ambroise},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{Multidimensional Scaling}
+\subtitle{Dimensionality Reduction}
+\author{Christophe Ambroise}
+\date{2026-03-26}
+
+\begin{document}
+\frame{\titlepage}
+
+
+\section{Dimensionality reduction and manifold
+learning}\label{dimensionality-reduction-and-manifold-learning}
+
+\begin{frame}{Goal}
+\phantomsection\label{goal}
+Given pairwise
+
+\begin{itemize}
+\tightlist
+\item
+  dissimilarities \(\delta_{ij}\) or
+\item
+  high-dimensional input data \(\{\boldsymbol x_i\}_{i=1\cdots...n}\)
+\end{itemize}
+
+reconstruct a lower dimensional map with embedded data
+\(\{\boldsymbol y_i\}_{i=1\cdots...n}\)
+
+\begin{block}{Principle}
+\phantomsection\label{principle}
+\begin{itemize}
+\tightlist
+\item
+  Minimize an objective function quantiying the discrepancies between
+  the \(\delta_{ij}\) and the distances
+  \(d(\boldsymbol y_i, \boldsymbol y_j)\)
+\item
+  w.r.t \(\{\boldsymbol y_i\}_{i=1\cdots...n}\).
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{A Brief history}
+\phantomsection\label{a-brief-history}
+The methodology of Multidimensional Positioning (Multidimensional
+Scaling, MDS) was born in the USA in the 1950s
+
+\begin{itemize}
+\tightlist
+\item
+  Works of Torgerson (1952, 1958),
+\item
+  Works of Shepard (1962),
+\end{itemize}
+
+initial applications to sparse data in
+
+\begin{itemize}
+\tightlist
+\item
+  psychometrics,
+\item
+  marketing,
+\item
+  sensory analysis.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Proximity measures}
+\phantomsection\label{proximity-measures}
+\begin{block}{Distance}
+\phantomsection\label{distance}
+The function \(d\) from \(E \times E\) in \(\mathbb{R}^{+}\) is a
+distance if it satisfies the following properties:
+
+\begin{itemize}
+\tightlist
+\item
+  \(\forall i,j \in E, \ d_{ij}=d_{ji}\)
+\item
+  \(\forall i \in E, \ d_{ii}=0\)
+\item
+  \(\forall i,j \ and \ k \in E, \ d_{ik}\leq d_{ij} + d_{jk}\)
+\end{itemize}
+\end{block}
+
+\begin{block}{Dissimilarity}
+\phantomsection\label{dissimilarity}
+The function \(\delta\) of \(E \times E\) in \(\mathbb{r}^{+}\) is a
+distance if it satisfies the following properties:
+
+\begin{itemize}
+\tightlist
+\item
+  \(\forall i,j \in E, \ \delta_{ij}=\delta_{ji}\)
+\item
+  \(\forall i \in E, \ \delta_{ii}=0\)
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Classical scaling}
+\phantomsection\label{classical-scaling}
+Also known as Torgerson scaling, principal coordinate analysis (PCoA),
+\ldots{}
+
+\begin{block}{Principle}
+\phantomsection\label{principle-1}
+\begin{itemize}
+\tightlist
+\item
+  assume that the dissimilarities are distances and
+\item
+  find the main coordinates that explain the distances.
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{From distances to scalar product}
+\phantomsection\label{from-distances-to-scalar-product}
+\begin{itemize}
+\tightlist
+\item
+  How to calculate the distance matrix from \(X\)? \begin{eqnarray*}
+   d_{ij}^2 &=& \sum_{a=1}^p (x_{ia}^2 + x_{ja}^2 -2 x_{ia}x_{ja} )\\
+          &=& \sum_{a=1}^p x_{ia}^2 + \sum_{a=1}^p x_{ja}^2 - 2
+          \sum_{a=1}^p x_{ia}x_{ja}
+   \end{eqnarray*} Hence:
+\end{itemize}
+
+\[
+D^{2} = \mathrm{diag}(XX^t) \mathbf{1}_{(1,n)} + \mathbf{1}_{(n,1)} \mathrm{diag}(XX^t)^t - 2XX^t
+\]
+\end{frame}
+
+\begin{frame}{Distance and data table (continued)}
+\phantomsection\label{distance-and-data-table-continued}
+\begin{itemize}
+\item
+  Let \(J\) be the centering matrix, \[
+   J = I - \frac{1}{n} \mathbb{I}_{(n,n)}
+  \]
+\item
+  Centering of \(X\) in columns \[
+   JX = X - \frac{1}{n} \mathbb{I}_{(n,n)} X
+  \]
+\item
+  Centering of \(X\) in rows \[
+   X^t J = X^t - \frac{1}{n} X^t \mathbb{I}_{(n,n)} X
+  \]
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Double centering}
+\phantomsection\label{double-centering}
+\textbf{Problem:} given \(D^2\), recover \(XX^T\).
+
+The key result is: \[
+-\frac{1}{2} J D^2 J = X X^T
+\]
+
+\begin{tcolorbox}[enhanced jigsaw, colbacktitle=quarto-callout-tip-color!10!white, opacityback=0, arc=.35mm, leftrule=.75mm, toptitle=1mm, breakable, toprule=.15mm, left=2mm, colframe=quarto-callout-tip-color-frame, opacitybacktitle=0.6, bottomtitle=1mm, coltitle=black, titlerule=0mm, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Exercise}, colback=white, bottomrule=.15mm]
+
+Prove this identity --- see the exercise \emph{Double centering recovers
+the Gram matrix}.
+
+\end{tcolorbox}
+\end{frame}
+
+\begin{frame}{Low rank approximation and principal coordinates}
+\phantomsection\label{low-rank-approximation-and-principal-coordinates}
+The idea is to minimize \[
+\| XX^T - Y Y^T\|_F^2
+\] w.r.t \(rank(YY^T)=k\)
+
+We know the minimum is a low rank apprixation \(B=YY^T\) of rank \(k\)
+
+\[
+B  = (U_{E_k} S_{1:k,1:k})(S_{1:k,1:k}^T  U_{E_k}^T) = Y Y^T
+\]
+
+\begin{itemize}
+\tightlist
+\item
+  the analysis of the triple consists in replacing the matrix \(D^2\) by
+  the matrix of the square of dissimilarities \(\Delta^2\)
+\end{itemize}
+
+\begin{block}{Remark}
+\phantomsection\label{remark}
+If \(\Delta^2\) is a Euclidean distance matrix, the solution
+\(Y = U_{E_k} S_{1:k,1:k}\) (first \(k\) principal components of
+\(X^TX\)) is optimal and PCoA is equivalent to PCA.
+
+\begin{tcolorbox}[enhanced jigsaw, colbacktitle=quarto-callout-tip-color!10!white, opacityback=0, arc=.35mm, leftrule=.75mm, toptitle=1mm, breakable, toprule=.15mm, left=2mm, colframe=quarto-callout-tip-color-frame, opacitybacktitle=0.6, bottomtitle=1mm, coltitle=black, titlerule=0mm, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Exercise}, colback=white, bottomrule=.15mm]
+
+Prove this equivalence --- see the exercise \emph{Classical MDS is
+equivalent to PCA on Euclidean data}.
+
+\end{tcolorbox}
+\end{block}
+\end{frame}
+
+\begin{frame}{Algorithm}
+\phantomsection\label{algorithm}
+\begin{enumerate}
+\tightlist
+\item
+  Compute the matrix \(\Delta^2\)
+\item
+  Double centering of \(\Delta^2\): \[
+  B_{\Delta^2}= -\frac{1}{2} J \Delta^2 J
+  \]
+\item
+  Spectral decomposition of \(B_{\Delta^2}\)\textasciitilde: \[
+  B_{\Delta^2} = U \Lambda U^t
+  \]
+\item
+  Let \(k\) be the representation dimension chosen for the solution.
+\end{enumerate}
+
+\begin{itemize}
+\item
+  \(\Lambda_{+}\) is the matrix of \(k\) largest eigenvalues, listed in
+  descending order on the diagonal.
+\item
+  \(U^{+}\) is the matrix of \(k\) corresponding eigenvectors
+\item
+  \textbf{The solution of the problem} is \[
+  Y= U^{+} \Lambda_{+}^{\frac{1}{2}}
+  \]
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Optimized criterion}
+\phantomsection\label{optimized-criterion}
+\begin{itemize}
+\tightlist
+\item
+  the optimized criterion is \begin{eqnarray*}
+     L(X) &=& || -\frac{1}{2} J(D^2(X) - \Delta^2)J ||^2 \\
+       & =& || XX^t + \frac{1}{2} J \Delta^2)J ||^2\\
+       &=& || X X^t - B_{\Delta^2}||^2
+   \end{eqnarray*} with \(B_{\Delta^2}\) of rank \(k\)
+\item
+  Remarks: If \(\Delta\) is a dissimilarity matrix then some principal
+  components will be negative!
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Models and functions for the MDS}
+\phantomsection\label{models-and-functions-for-the-mds}
+MDS matches proximities \(\delta_{ij}\) to distances \(d_{ij}\) between
+objects: \[
+f: \delta_{ij} \longrightarrow d_{ij}(Y)
+\] with \(Y\) a classical array of low dimensional data - the
+dissimilarities \(\delta_{ij}\) are the data of the pb - the distances
+\(d_{ij}(Y)\) are the unknowns
+
+\begin{itemize}
+\tightlist
+\item
+  the MDS finds a configuration \(Y\) in a space of dimension \(m\),
+  used to calculate distances \(d_{ij}\)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{In practice}
+\phantomsection\label{in-practice}
+the dissimilarities are marred by errors and one does not look for \(f\)
+such that \[
+f(\delta_{ij}) = d_{ij}(Y)
+\] but rather \[
+f(\delta_{ij}) \approx d_{ij}(Y)
+\]
+\end{frame}
+
+\begin{frame}{Error function}
+\phantomsection\label{error-function}
+\begin{block}{Definition of an error function}
+\phantomsection\label{definition-of-an-error-function}
+\[
+e_{ij}= \large( f(\delta_{ij}) - d_{ij}(Y) \large)^2
+\]
+\end{block}
+
+\begin{block}{Raw global error (raw stress)}
+\phantomsection\label{raw-global-error-raw-stress}
+\[
+\sigma_{r}^2(Y) = \sum_{i>j} \large( f(\delta_{ij}) - d_{ij}(Y) \large)^2
+\]
+
+\begin{itemize}
+\tightlist
+\item
+  The global error is not very informative\textasciitilde: A large value
+  of \(\sigma_{r}^2(Y)\) does not necessarily indicate bad result.
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Normalized error function}
+\phantomsection\label{normalized-error-function}
+\begin{block}{Normalized Stress}
+\phantomsection\label{normalized-stress}
+\[
+\sigma_{n}^2(Y) = \frac{\sum_{i>j} \Big( f(\delta_{ij}) -
+d_{ij}(Y) \Big)^2}
+{\sum_{i>j} d_{ij}^2(Y)}
+\]
+\end{block}
+
+\begin{block}{A general form}
+\phantomsection\label{a-general-form}
+\[
+\sigma^2(Y) = \sum_{i>j} w_{ij} \Big( f(\delta_{ij}) - d_{ij}(Y) \Big)^2
+\]
+\end{block}
+\end{frame}
+
+\begin{frame}{Different approaches}
+\phantomsection\label{different-approaches}
+\begin{itemize}
+\tightlist
+\item
+  metric: quantitative approach
+\item
+  non-metric : qualitative approach
+\end{itemize}
+
+\begin{block}{Metric approach}
+\phantomsection\label{metric-approach}
+Algebraic transformation of \(\delta_{ij}\)
+(e.g.~\(f(\delta_{ij})=a \delta_{ij} + b\))
+
+With \[
+f(\delta_{ij})=\delta_{ij} + b(1 -\mathbb{I}_{(i=j)})
+\] assurance of the existence of an \(Y\) configuration of dimension
+\(n-2\) at most such that
+
+\[
+f(\delta_{ij})=d_{ij}(Y)
+\]
+\end{block}
+
+\begin{block}{Non-metric approach}
+\phantomsection\label{non-metric-approach}
+\begin{itemize}
+\tightlist
+\item
+  \(f\) is a monotone function that preserves order relations
+\item
+  if \(\delta_{ij}<\delta_{kl}\) then \(f(\delta_{ij}<f(\delta_{kl}))\)
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Sammon's Projection}
+\phantomsection\label{sammons-projection}
+Metric Method: ``Projection'' into a space of low dimension (1,2, or 3)
+
+\begin{itemize}
+\item
+  \(Y= (\mathbf{y}_{1},\ldots,\mathbf{y}_{n})^t\) configuration sought
+\item
+  Euclidian distance
+\end{itemize}
+
+\begin{eqnarray}
+    d_{ij}& = & d(\mathbf{y}_{i},\mathbf{y}_{j}) \\
+    & = & \|\mathbf{y}_{i}-\mathbf{y}_{j}\|_2
+    \end{eqnarray}
+\end{frame}
+
+\begin{frame}{Sammon stress function}
+\phantomsection\label{sammon-stress-function}
+Sammon searches for the \(\mathbf{y}_{i}\) minimizing
+
+\[
+  S(Y) = \frac{1}{\sum_{i<j} \delta_{ij}} \frac{\sum_{i<j} 
+    (\delta_{ij} - d_{ij}(Y))^2}{\delta_{ij}}
+\]
+
+\begin{itemize}
+\tightlist
+\item
+  \(f\) identity
+\item
+  \(w_{kl}=\frac{1}{(\sum_{i<j}\delta_{ij}) \delta_{kl}}\)
+\end{itemize}
+
+\begin{block}{Remarks:}
+\phantomsection\label{remarks}
+Sammon's Stress
+
+\begin{itemize}
+\tightlist
+\item
+  is invariant to rotations, translation and scaling
+\item
+  focuses on small distances
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Minimisation of Sammon's Stress}
+\phantomsection\label{minimisation-of-sammons-stress}
+\begin{itemize}
+\tightlist
+\item
+  minimisation of a function from \(\mathbb{R}^{n\times k}\) to
+  \(\mathbb{R}\)
+\item
+  Global minimum is difficult to reach
+\item
+  Gradient descent
+\end{itemize}
+
+\begin{block}{Remarks}
+\phantomsection\label{remarks-1}
+\begin{itemize}
+\tightlist
+\item
+  Many possible optimmisation methods
+\item
+  Initial Random configuration
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Example in R}
+\phantomsection\label{example-in-r}
+\begin{block}{\texttt{sammon} from library MASS}
+\phantomsection\label{sammon-from-library-mass}
+\begin{verbatim}
+  Sammon's Non-Linear Mapping
+
+Description
+ One form of non-metric multidimensional scaling. 
+
+Usage
+ sammon(d, y = cmdscale(d, k), k = 2, niter = 100, trace = TRUE,
+ magic = 0.2, tol = 1e-4)
+\end{verbatim}
+\end{block}
+\end{frame}
+
+\begin{frame}{Sammon gradient}
+\phantomsection\label{sammon-gradient}
+The gradient of Sammon's stress with respect to coordinate \(y_{ik}\)
+is: \[
+\frac{\partial S(Y)}{\partial y_{ik}} = -\frac{2}{\sum_{i<j}\delta_{ij}} \sum_{j \neq i} w_{ij} \frac{\delta_{ij}-d_{ij}}{d_{ij}}(y_{ik} - y_{jk})
+\]
+
+\begin{tcolorbox}[enhanced jigsaw, colbacktitle=quarto-callout-tip-color!10!white, opacityback=0, arc=.35mm, leftrule=.75mm, toptitle=1mm, breakable, toprule=.15mm, left=2mm, colframe=quarto-callout-tip-color-frame, opacitybacktitle=0.6, bottomtitle=1mm, coltitle=black, titlerule=0mm, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Exercise}, colback=white, bottomrule=.15mm]
+
+Derive this gradient using the chain rule --- see the exercise
+\emph{Gradient of Sammon's stress}.
+
+\end{tcolorbox}
+\end{frame}
+
+\begin{frame}{Sammon gradient descent}
+\phantomsection\label{sammon-gradient-descent}
+At iteration \(q\) \[
+y^{(q+1)}_{ik} := y^{(q)}_{ik}  - \eta \frac{\partial S(Y)}{\partial y_{ik}}
+\]
+\end{frame}
+
+\begin{frame}[fragile]{Example Ekman colors}
+\phantomsection\label{example-ekman-colors}
+Ekman presents similarities for 14 colors which are based on a rating by
+31 subjects where each pair of colors was rated on a 5-point scale (0 =
+no similarity up to 4 = identical). After averaging, the similarities
+were divided by 4 such that they are within the unit interval.
+Similarities of colors with wavelengths from 434 to 674 nm.
+
+\begin{verbatim}
+Le chargement a nécessité le package : plotrix
+\end{verbatim}
+
+\begin{verbatim}
+Le chargement a nécessité le package : colorspace
+\end{verbatim}
+
+\begin{verbatim}
+Le chargement a nécessité le package : e1071
+\end{verbatim}
+
+\begin{verbatim}
+
+Attachement du package : 'smacof'
+\end{verbatim}
+
+\begin{verbatim}
+L'objet suivant est masqué depuis 'package:base':
+
+    transform
+\end{verbatim}
+
+\begin{verbatim}
+Le chargement a nécessité le package : photobiology
+\end{verbatim}
+
+\begin{verbatim}
+Le chargement a nécessité le package : SunCalcMeeus
+\end{verbatim}
+
+\begin{verbatim}
+Documentation at https://docs.r4photobiology.info/
+\end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]{Example Ekman colors}
+\phantomsection\label{example-ekman-colors-1}
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{image}\NormalTok{(}\FunctionTok{as.matrix}\NormalTok{(ekman))}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{06-mds_files/figure-beamer/unnamed-chunk-2-1.pdf}}
+\end{frame}
+
+\begin{frame}[fragile]{Example Classical scaling}
+\phantomsection\label{example-classical-scaling}
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{ekmanD }\OtherTok{\textless{}{-}} \FunctionTok{sim2diss}\NormalTok{(ekman, }\AttributeTok{method =} \StringTok{"confusion"}\NormalTok{, }\AttributeTok{to.dist =} \ConstantTok{TRUE}\NormalTok{)}
+\NormalTok{Y}\OtherTok{\textless{}{-}}\FunctionTok{data.frame}\NormalTok{(}\FunctionTok{cmdscale}\NormalTok{(ekmanD))}
+\FunctionTok{ggplot}\NormalTok{(}\AttributeTok{data=}\NormalTok{Y,}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x=}\NormalTok{X1,}\AttributeTok{y=}\NormalTok{X2,}\AttributeTok{label=}\FunctionTok{rownames}\NormalTok{(Y)),}\AttributeTok{color=}\FunctionTok{as.double}\NormalTok{(}\FunctionTok{rownames}\NormalTok{(Y)))}\SpecialCharTok{+}\FunctionTok{geom\_point}\NormalTok{()}\SpecialCharTok{+}\FunctionTok{geom\_text}\NormalTok{(}\AttributeTok{hjust =} \DecValTok{0}\NormalTok{, }\AttributeTok{nudge\_x =} \FloatTok{0.05}\NormalTok{)}\SpecialCharTok{+}\FunctionTok{stat\_color}\NormalTok{()}\SpecialCharTok{+}\FunctionTok{scale\_color\_identity}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning: Computation failed in `stat_color()`.
+Caused by error in `color_of.numeric()`:
+! all(ifelse(is.na(x), Inf, x) > 0) n'est pas TRUE
+\end{verbatim}
+
+\pandocbounded{\includegraphics[keepaspectratio]{06-mds_files/figure-beamer/unnamed-chunk-3-1.pdf}}
+\end{frame}
+
+\section{Exercises on Multidimensional
+Scaling}\label{exercises-on-multidimensional-scaling}
+
+\begin{frame}{Exercise: Double centering recovers the Gram matrix}
+\phantomsection\label{exercise-double-centering-recovers-the-gram-matrix}
+Let \(\boldsymbol X \in \mathbb{R}^{n \times p}\) be a
+\textbf{column-centered} data matrix
+(i.e.~\(\boldsymbol X^T \mathbf{1} = \mathbf{0}\)), and let \(D^2\) be
+the \(n \times n\) matrix of squared Euclidean distances, with entries
+\[
+d_{ij}^2 = \|\boldsymbol x_i - \boldsymbol x_j\|^2.
+\]
+
+Let \(J = I_n - \frac{1}{n}\mathbf{1}\mathbf{1}^T\) be the centering
+matrix.
+
+Show that \[
+-\frac{1}{2} J D^2 J = \boldsymbol X \boldsymbol X^T.
+\]
+
+\begin{tcolorbox}[enhanced jigsaw, colbacktitle=quarto-callout-tip-color!10!white, opacityback=0, arc=.35mm, leftrule=.75mm, toptitle=1mm, breakable, toprule=.15mm, left=2mm, colframe=quarto-callout-tip-color-frame, opacitybacktitle=0.6, bottomtitle=1mm, coltitle=black, titlerule=0mm, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solution}, colback=white, bottomrule=.15mm]
+
+\textbf{Step 1: Express \(d_{ij}^2\) in terms of the Gram matrix.}
+
+\[
+d_{ij}^2 = \|\boldsymbol x_i - \boldsymbol x_j\|^2 = \|\boldsymbol x_i\|^2 + \|\boldsymbol x_j\|^2 - 2\boldsymbol x_i^T \boldsymbol x_j
+\]
+
+Let \(B = \boldsymbol X \boldsymbol X^T\) (the Gram matrix), and let
+\(b_i = B_{ii} = \|\boldsymbol x_i\|^2\). In matrix form:
+
+\[
+D^2 = \boldsymbol b \mathbf{1}^T + \mathbf{1} \boldsymbol b^T - 2B
+\]
+
+where \(\boldsymbol b = \mathrm{diag}(B)\).
+
+\textbf{Step 2: Apply double centering.}
+
+We apply \(J\) on both sides. Note that \(J \mathbf{1} = \mathbf{0}\),
+so:
+
+\begin{itemize}
+\tightlist
+\item
+  \(J (\boldsymbol b \mathbf{1}^T) J = J \boldsymbol b \underbrace{(\mathbf{1}^T J)}_{\mathbf{0}^T} = 0\)
+\item
+  \(J (\mathbf{1} \boldsymbol b^T) J = \underbrace{(J \mathbf{1})}_{\mathbf{0}} \boldsymbol b^T J = 0\)
+\item
+  \(J (-2B) J = -2 J B J\)
+\end{itemize}
+
+So \(J D^2 J = -2 J B J\).
+
+\textbf{Step 3: Simplify \(JBJ\).}
+
+Since \(\boldsymbol X\) is column-centered,
+\(\boldsymbol X^T \mathbf{1} = \mathbf{0}\), which means
+\(B \mathbf{1} = \boldsymbol X \boldsymbol X^T \mathbf{1} = \boldsymbol X (\boldsymbol X^T \mathbf{1}) = \mathbf{0}\).
+Therefore:
+
+\[
+JBJ = \left(I - \frac{1}{n}\mathbf{1}\mathbf{1}^T\right) B \left(I - \frac{1}{n}\mathbf{1}\mathbf{1}^T\right)
+= B - \frac{1}{n} B\mathbf{1}\mathbf{1}^T - \frac{1}{n}\mathbf{1}\mathbf{1}^T B + \frac{1}{n^2}\mathbf{1}\mathbf{1}^T B \mathbf{1}\mathbf{1}^T = B
+\]
+
+since \(B\mathbf{1} = \mathbf{0}\) and
+\(\mathbf{1}^T B = \mathbf{0}^T\).
+
+\textbf{Conclusion:}
+
+\[
+-\frac{1}{2} J D^2 J = -\frac{1}{2} \cdot (-2B) = B = \boldsymbol X \boldsymbol X^T. \qquad \square
+\]
+
+This result is the key insight behind classical scaling: given only the
+pairwise distance matrix \(D^2\), double centering recovers the Gram
+matrix \(\boldsymbol X \boldsymbol X^T\), from which a low-dimensional
+embedding can be extracted by truncated eigendecomposition.
+
+\end{tcolorbox}
+\end{frame}
+
+\begin{frame}{Exercise: Classical MDS is equivalent to PCA on Euclidean
+data}
+\phantomsection\label{exercise-classical-mds-is-equivalent-to-pca-on-euclidean-data}
+Let \(\boldsymbol X \in \mathbb{R}^{n \times p}\) be a column-centered
+data matrix with SVD \(\boldsymbol X = U S V^T\).
+
+The classical MDS algorithm applied to the Euclidean distance matrix
+\(D^2\) produces an embedding \(Y \in \mathbb{R}^{n \times k}\).
+
+Show that the classical MDS embedding equals the first \(k\) principal
+components of \(\boldsymbol X\), i.e. \[
+Y = U_k S_k
+\] where \(U_k\) and \(S_k\) contain the \(k\) leading columns/values of
+the SVD of \(\boldsymbol X\).
+
+\begin{tcolorbox}[enhanced jigsaw, colbacktitle=quarto-callout-tip-color!10!white, opacityback=0, arc=.35mm, leftrule=.75mm, toptitle=1mm, breakable, toprule=.15mm, left=2mm, colframe=quarto-callout-tip-color-frame, opacitybacktitle=0.6, bottomtitle=1mm, coltitle=black, titlerule=0mm, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solution}, colback=white, bottomrule=.15mm]
+
+\textbf{Classical MDS algorithm:}
+
+\begin{enumerate}
+\tightlist
+\item
+  Compute \(B = -\frac{1}{2} J D^2 J\).
+\item
+  Eigendecompose: \(B = U \Lambda U^T\) (with \(\Lambda\) diagonal,
+  eigenvalues decreasing).
+\item
+  Return \(Y = U_k \Lambda_k^{1/2}\).
+\end{enumerate}
+
+\textbf{From the previous exercise}, when dissimilarities are Euclidean
+distances from a centered matrix \(\boldsymbol X\), we have \[
+B = \boldsymbol X \boldsymbol X^T.
+\]
+
+\textbf{Eigendecomposition of \(B\):} By the SVD of
+\(\boldsymbol X = USV^T\): \[
+B = \boldsymbol X \boldsymbol X^T = U S V^T V S^T U^T = U S^2 U^T.
+\]
+
+So the eigendecomposition of \(B\) gives \(\Lambda = S^2\) and
+eigenvectors \(U\).
+
+\textbf{Classical MDS solution:} \[
+Y = U_k \Lambda_k^{1/2} = U_k S_k.
+\]
+
+\textbf{PCA solution:} The first \(k\) principal components (projections
+onto top-\(k\) left singular vectors) are: \[
+\boldsymbol X V_k = U S V^T V_k = U_k S_k.
+\]
+
+Both expressions are equal, which proves that classical MDS on Euclidean
+distances is equivalent to PCA. \(\square\)
+
+\textbf{Remark:} When \(D^2\) contains non-Euclidean dissimilarities,
+some eigenvalues of \(B\) may be negative. In that case, one typically
+retains only the positive eigenvalues, leading to an approximate
+embedding.
+
+\end{tcolorbox}
+\end{frame}
+
+\begin{frame}{Exercise: Gradient of Sammon's stress}
+\phantomsection\label{exercise-gradient-of-sammons-stress}
+Sammon's mapping minimizes the following stress function over the
+configuration
+\(Y = (\boldsymbol y_1, \ldots, \boldsymbol y_n)^T \in \mathbb{R}^{n \times k}\):
+
+\[
+S(Y) = \frac{1}{\sum_{i < j} \delta_{ij}} \sum_{i < j} \frac{(\delta_{ij} - d_{ij})^2}{\delta_{ij}}
+\]
+
+where \(\delta_{ij}\) are the input dissimilarities and
+\(d_{ij} = \|\boldsymbol y_i - \boldsymbol y_j\|\) are the Euclidean
+distances in the embedding.
+
+Show that the partial derivative with respect to coordinate \(y_{ik}\)
+(the \(k\)-th coordinate of point \(i\)) is:
+
+\[
+\frac{\partial S(Y)}{\partial y_{ik}} = -\frac{2}{\sum_{i<j}\delta_{ij}} \sum_{j \neq i} w_{ij} \frac{\delta_{ij} - d_{ij}}{d_{ij}} (y_{ik} - y_{jk})
+\]
+
+with \(w_{ij} = 1/\delta_{ij}\).
+
+\begin{tcolorbox}[enhanced jigsaw, colbacktitle=quarto-callout-tip-color!10!white, opacityback=0, arc=.35mm, leftrule=.75mm, toptitle=1mm, breakable, toprule=.15mm, left=2mm, colframe=quarto-callout-tip-color-frame, opacitybacktitle=0.6, bottomtitle=1mm, coltitle=black, titlerule=0mm, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solution}, colback=white, bottomrule=.15mm]
+
+Let \(C = \frac{1}{\sum_{i<j}\delta_{ij}}\) be the normalizing constant.
+Write: \[
+S(Y) = C \sum_{i < j} w_{ij} (\delta_{ij} - d_{ij})^2, \quad w_{ij} = \frac{1}{\delta_{ij}}.
+\]
+
+\textbf{Step 1: Derivative of \(d_{ij}\) w.r.t. \(y_{ik}\).}
+
+\[
+d_{ij} = \left(\sum_{\ell=1}^k (y_{i\ell} - y_{j\ell})^2\right)^{1/2}
+\]
+
+\[
+\frac{\partial d_{ij}}{\partial y_{ik}} = \frac{y_{ik} - y_{jk}}{d_{ij}}
+\]
+
+\textbf{Step 2: Chain rule on each term.}
+
+For a fixed pair \((i, j)\) with \(i < j\): \[
+\frac{\partial}{\partial y_{ik}} w_{ij}(\delta_{ij} - d_{ij})^2 = -2 w_{ij} (\delta_{ij} - d_{ij}) \frac{\partial d_{ij}}{\partial y_{ik}} = -2 w_{ij} \frac{\delta_{ij} - d_{ij}}{d_{ij}} (y_{ik} - y_{jk})
+\]
+
+Point \(i\) also appears symmetrically in pairs \((j, i)\) with
+\(j > i\). By symmetry (\(d_{ij} = d_{ji}\) and
+\(\delta_{ij} = \delta_{ji}\)), each such pair contributes identically.
+Summing over all \(j \neq i\) (by combining both orderings \(j < i\) and
+\(j > i\)):
+
+\[
+\frac{\partial S(Y)}{\partial y_{ik}} = -2C \sum_{j \neq i} w_{ij} \frac{\delta_{ij} - d_{ij}}{d_{ij}} (y_{ik} - y_{jk})
+\]
+
+which is the desired result. \(\square\)
+
+\textbf{Gradient descent update:} At iteration \(t\): \[
+y_{ik}^{(t+1)} \leftarrow y_{ik}^{(t)} - \eta \, \frac{\partial S(Y)}{\partial y_{ik}}
+\]
+
+The negative sign in the gradient means that point \(i\) is pulled
+toward \(j\) when \(d_{ij} > \delta_{ij}\) (too far) and pushed away
+when \(d_{ij} < \delta_{ij}\) (too close), weighted inversely by the
+original dissimilarity --- so small distances are preserved more
+faithfully.
+
+\end{tcolorbox}
+\end{frame}
+
+\begin{frame}[fragile]{Exercise: Classical MDS implementation in Python}
+\phantomsection\label{exercise-classical-mds-implementation-in-python}
+Implement classical MDS (PCoA) from scratch using NumPy and apply it to
+the Ekman color similarity dataset. The Ekman dataset contains pairwise
+similarities between 14 spectral colors (wavelengths 434--674 nm), rated
+by 31 subjects on a 0--4 scale.
+
+\begin{enumerate}
+\tightlist
+\item
+  Starting from a similarity matrix \(S\), convert to a dissimilarity
+  matrix using \(\delta_{ij} = \sqrt{1 - s_{ij}}\).
+\item
+  Implement the double-centering step and eigendecomposition.
+\item
+  Project onto the first 2 principal coordinates and visualize.
+\item
+  Compare with \texttt{sklearn.manifold.MDS} to validate your
+  implementation.
+\end{enumerate}
+
+\begin{tcolorbox}[enhanced jigsaw, colbacktitle=quarto-callout-tip-color!10!white, opacityback=0, arc=.35mm, leftrule=.75mm, toptitle=1mm, breakable, toprule=.15mm, left=2mm, colframe=quarto-callout-tip-color-frame, opacitybacktitle=0.6, bottomtitle=1mm, coltitle=black, titlerule=0mm, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solution}, colback=white, bottomrule=.15mm]
+
+\begin{block}{Ekman data and dissimilarity conversion}
+\phantomsection\label{ekman-data-and-dissimilarity-conversion}
+\begin{Shaded}
+\begin{Highlighting}[]
+\ImportTok{import}\NormalTok{ numpy }\ImportTok{as}\NormalTok{ np}
+\ImportTok{import}\NormalTok{ matplotlib.pyplot }\ImportTok{as}\NormalTok{ plt}
+\ImportTok{from}\NormalTok{ sklearn.manifold }\ImportTok{import}\NormalTok{ MDS}
+
+\CommentTok{\# Ekman similarity matrix (14 colors, upper triangle = similarities in [0,1])}
+\CommentTok{\# Wavelengths from 434 to 674 nm}
+\NormalTok{wavelengths }\OperatorTok{=}\NormalTok{ [}\DecValTok{434}\NormalTok{, }\DecValTok{445}\NormalTok{, }\DecValTok{465}\NormalTok{, }\DecValTok{472}\NormalTok{, }\DecValTok{490}\NormalTok{, }\DecValTok{504}\NormalTok{, }\DecValTok{537}\NormalTok{, }\DecValTok{555}\NormalTok{, }\DecValTok{584}\NormalTok{, }\DecValTok{600}\NormalTok{, }\DecValTok{610}\NormalTok{, }\DecValTok{628}\NormalTok{, }\DecValTok{651}\NormalTok{, }\DecValTok{674}\NormalTok{]}
+
+\NormalTok{ekman\_sim }\OperatorTok{=}\NormalTok{ np.array([}
+\NormalTok{    [}\FloatTok{1.00}\NormalTok{, }\FloatTok{0.86}\NormalTok{, }\FloatTok{0.42}\NormalTok{, }\FloatTok{0.42}\NormalTok{, }\FloatTok{0.18}\NormalTok{, }\FloatTok{0.06}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.09}\NormalTok{, }\FloatTok{0.12}\NormalTok{, }\FloatTok{0.13}\NormalTok{, }\FloatTok{0.16}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.86}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.50}\NormalTok{, }\FloatTok{0.44}\NormalTok{, }\FloatTok{0.22}\NormalTok{, }\FloatTok{0.09}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.06}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.10}\NormalTok{, }\FloatTok{0.11}\NormalTok{, }\FloatTok{0.12}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.42}\NormalTok{, }\FloatTok{0.50}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.81}\NormalTok{, }\FloatTok{0.47}\NormalTok{, }\FloatTok{0.17}\NormalTok{, }\FloatTok{0.10}\NormalTok{, }\FloatTok{0.08}\NormalTok{, }\FloatTok{0.01}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.01}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.01}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.42}\NormalTok{, }\FloatTok{0.44}\NormalTok{, }\FloatTok{0.81}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.54}\NormalTok{, }\FloatTok{0.23}\NormalTok{, }\FloatTok{0.14}\NormalTok{, }\FloatTok{0.10}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.03}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.18}\NormalTok{, }\FloatTok{0.22}\NormalTok{, }\FloatTok{0.47}\NormalTok{, }\FloatTok{0.54}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.59}\NormalTok{, }\FloatTok{0.28}\NormalTok{, }\FloatTok{0.20}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.04}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.06}\NormalTok{, }\FloatTok{0.09}\NormalTok{, }\FloatTok{0.17}\NormalTok{, }\FloatTok{0.23}\NormalTok{, }\FloatTok{0.59}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.55}\NormalTok{, }\FloatTok{0.35}\NormalTok{, }\FloatTok{0.08}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.03}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.07}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.10}\NormalTok{, }\FloatTok{0.14}\NormalTok{, }\FloatTok{0.28}\NormalTok{, }\FloatTok{0.55}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.68}\NormalTok{, }\FloatTok{0.19}\NormalTok{, }\FloatTok{0.09}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.05}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.04}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.08}\NormalTok{, }\FloatTok{0.10}\NormalTok{, }\FloatTok{0.20}\NormalTok{, }\FloatTok{0.35}\NormalTok{, }\FloatTok{0.68}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.36}\NormalTok{, }\FloatTok{0.22}\NormalTok{, }\FloatTok{0.13}\NormalTok{, }\FloatTok{0.08}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.06}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.02}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.01}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.08}\NormalTok{, }\FloatTok{0.19}\NormalTok{, }\FloatTok{0.36}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.70}\NormalTok{, }\FloatTok{0.53}\NormalTok{, }\FloatTok{0.30}\NormalTok{, }\FloatTok{0.22}\NormalTok{, }\FloatTok{0.14}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.07}\NormalTok{, }\FloatTok{0.06}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.09}\NormalTok{, }\FloatTok{0.22}\NormalTok{, }\FloatTok{0.70}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.82}\NormalTok{, }\FloatTok{0.58}\NormalTok{, }\FloatTok{0.37}\NormalTok{, }\FloatTok{0.27}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.09}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.01}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.02}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.13}\NormalTok{, }\FloatTok{0.53}\NormalTok{, }\FloatTok{0.82}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.76}\NormalTok{, }\FloatTok{0.58}\NormalTok{, }\FloatTok{0.32}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.12}\NormalTok{, }\FloatTok{0.10}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.08}\NormalTok{, }\FloatTok{0.30}\NormalTok{, }\FloatTok{0.58}\NormalTok{, }\FloatTok{0.76}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.78}\NormalTok{, }\FloatTok{0.55}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.13}\NormalTok{, }\FloatTok{0.11}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.07}\NormalTok{, }\FloatTok{0.22}\NormalTok{, }\FloatTok{0.37}\NormalTok{, }\FloatTok{0.58}\NormalTok{, }\FloatTok{0.78}\NormalTok{, }\FloatTok{1.00}\NormalTok{, }\FloatTok{0.72}\NormalTok{],}
+\NormalTok{    [}\FloatTok{0.16}\NormalTok{, }\FloatTok{0.12}\NormalTok{, }\FloatTok{0.01}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.04}\NormalTok{, }\FloatTok{0.03}\NormalTok{, }\FloatTok{0.05}\NormalTok{, }\FloatTok{0.06}\NormalTok{, }\FloatTok{0.14}\NormalTok{, }\FloatTok{0.27}\NormalTok{, }\FloatTok{0.32}\NormalTok{, }\FloatTok{0.55}\NormalTok{, }\FloatTok{0.72}\NormalTok{, }\FloatTok{1.00}\NormalTok{],}
+\NormalTok{])}
+
+\CommentTok{\# Convert similarities to dissimilarities}
+\NormalTok{delta }\OperatorTok{=}\NormalTok{ np.sqrt(}\DecValTok{1} \OperatorTok{{-}}\NormalTok{ ekman\_sim)}
+\NormalTok{np.fill\_diagonal(delta, }\FloatTok{0.0}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+\end{block}
+
+\begin{block}{Classical MDS from scratch}
+\phantomsection\label{classical-mds-from-scratch}
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{def}\NormalTok{ classical\_mds(delta, k}\OperatorTok{=}\DecValTok{2}\NormalTok{):}
+    \CommentTok{"""}
+\CommentTok{    Classical MDS (PCoA) from a dissimilarity matrix.}
+
+\CommentTok{    Parameters}
+\CommentTok{    {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{    delta : (n, n) array of dissimilarities}
+\CommentTok{    k     : number of dimensions for the embedding}
+
+\CommentTok{    Returns}
+\CommentTok{    {-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{    Y : (n, k) array of embedded coordinates}
+\CommentTok{    eigenvalues : all eigenvalues of the double{-}centered matrix}
+\CommentTok{    """}
+\NormalTok{    n }\OperatorTok{=}\NormalTok{ delta.shape[}\DecValTok{0}\NormalTok{]}
+\NormalTok{    D2 }\OperatorTok{=}\NormalTok{ delta }\OperatorTok{**} \DecValTok{2}
+
+    \CommentTok{\# Double centering}
+\NormalTok{    J }\OperatorTok{=}\NormalTok{ np.eye(n) }\OperatorTok{{-}}\NormalTok{ np.ones((n, n)) }\OperatorTok{/}\NormalTok{ n}
+\NormalTok{    B }\OperatorTok{=} \OperatorTok{{-}}\FloatTok{0.5} \OperatorTok{*}\NormalTok{ J }\OperatorTok{@}\NormalTok{ D2 }\OperatorTok{@}\NormalTok{ J}
+
+    \CommentTok{\# Eigendecomposition (sorted descending)}
+\NormalTok{    eigenvalues, eigenvectors }\OperatorTok{=}\NormalTok{ np.linalg.eigh(B)}
+\NormalTok{    idx }\OperatorTok{=}\NormalTok{ np.argsort(eigenvalues)[::}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}
+\NormalTok{    eigenvalues }\OperatorTok{=}\NormalTok{ eigenvalues[idx]}
+\NormalTok{    eigenvectors }\OperatorTok{=}\NormalTok{ eigenvectors[:, idx]}
+
+    \CommentTok{\# Keep positive eigenvalues only for embedding}
+\NormalTok{    lam\_k }\OperatorTok{=}\NormalTok{ np.maximum(eigenvalues[:k], }\DecValTok{0}\NormalTok{)}
+\NormalTok{    Y }\OperatorTok{=}\NormalTok{ eigenvectors[:, :k] }\OperatorTok{*}\NormalTok{ np.sqrt(lam\_k)}
+    \ControlFlowTok{return}\NormalTok{ Y, eigenvalues}
+
+\NormalTok{Y\_mds, eigenvalues }\OperatorTok{=}\NormalTok{ classical\_mds(delta, k}\OperatorTok{=}\DecValTok{2}\NormalTok{)}
+
+\BuiltInTok{print}\NormalTok{(}\StringTok{"Top 5 eigenvalues:"}\NormalTok{, np.}\BuiltInTok{round}\NormalTok{(eigenvalues[:}\DecValTok{5}\NormalTok{], }\DecValTok{4}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Top 5 eigenvalues: [1.5471 1.0396 0.6417 0.5535 0.3497]
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\BuiltInTok{print}\NormalTok{(}\StringTok{"Variance explained by 2D:"}\NormalTok{, }\SpecialStringTok{f"}\SpecialCharTok{\{}\NormalTok{eigenvalues[:}\DecValTok{2}\NormalTok{]}\SpecialCharTok{.}\BuiltInTok{sum}\NormalTok{() }\OperatorTok{/}\NormalTok{ eigenvalues[eigenvalues }\OperatorTok{\textgreater{}} \DecValTok{0}\NormalTok{]}\SpecialCharTok{.}\BuiltInTok{sum}\NormalTok{()}\SpecialCharTok{:.1\%\}}\SpecialStringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Variance explained by 2D: 50.7%
+\end{verbatim}
+\end{block}
+
+\begin{block}{Visualization}
+\phantomsection\label{visualization}
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Map wavelengths to approximate RGB colors for plotting}
+\KeywordTok{def}\NormalTok{ wavelength\_to\_rgb(wl):}
+    \CommentTok{"""Very rough conversion of wavelength (nm) to an RGB tuple."""}
+    \ControlFlowTok{if}\NormalTok{ wl }\OperatorTok{\textless{}} \DecValTok{450}\NormalTok{:}
+\NormalTok{        r, g, b }\OperatorTok{=} \FloatTok{0.5}\NormalTok{, }\FloatTok{0.0}\NormalTok{, }\FloatTok{1.0}
+    \ControlFlowTok{elif}\NormalTok{ wl }\OperatorTok{\textless{}} \DecValTok{490}\NormalTok{:}
+\NormalTok{        r, g, b }\OperatorTok{=} \FloatTok{0.0}\NormalTok{, }\FloatTok{0.0}\NormalTok{, }\FloatTok{1.0}
+    \ControlFlowTok{elif}\NormalTok{ wl }\OperatorTok{\textless{}} \DecValTok{510}\NormalTok{:}
+\NormalTok{        r, g, b }\OperatorTok{=} \FloatTok{0.0}\NormalTok{, }\FloatTok{1.0}\NormalTok{, }\FloatTok{1.0}
+    \ControlFlowTok{elif}\NormalTok{ wl }\OperatorTok{\textless{}} \DecValTok{560}\NormalTok{:}
+\NormalTok{        r, g, b }\OperatorTok{=} \FloatTok{0.0}\NormalTok{, }\FloatTok{1.0}\NormalTok{, }\FloatTok{0.0}
+    \ControlFlowTok{elif}\NormalTok{ wl }\OperatorTok{\textless{}} \DecValTok{590}\NormalTok{:}
+\NormalTok{        r, g, b }\OperatorTok{=} \FloatTok{1.0}\NormalTok{, }\FloatTok{1.0}\NormalTok{, }\FloatTok{0.0}
+    \ControlFlowTok{elif}\NormalTok{ wl }\OperatorTok{\textless{}} \DecValTok{625}\NormalTok{:}
+\NormalTok{        r, g, b }\OperatorTok{=} \FloatTok{1.0}\NormalTok{, }\FloatTok{0.5}\NormalTok{, }\FloatTok{0.0}
+    \ControlFlowTok{else}\NormalTok{:}
+\NormalTok{        r, g, b }\OperatorTok{=} \FloatTok{1.0}\NormalTok{, }\FloatTok{0.0}\NormalTok{, }\FloatTok{0.0}
+    \ControlFlowTok{return}\NormalTok{ (r, g, b)}
+
+\NormalTok{colors }\OperatorTok{=}\NormalTok{ [wavelength\_to\_rgb(w) }\ControlFlowTok{for}\NormalTok{ w }\KeywordTok{in}\NormalTok{ wavelengths]}
+
+\NormalTok{fig, ax }\OperatorTok{=}\NormalTok{ plt.subplots(figsize}\OperatorTok{=}\NormalTok{(}\DecValTok{7}\NormalTok{, }\DecValTok{6}\NormalTok{))}
+\ControlFlowTok{for}\NormalTok{ i, (wl, col) }\KeywordTok{in} \BuiltInTok{enumerate}\NormalTok{(}\BuiltInTok{zip}\NormalTok{(wavelengths, colors)):}
+\NormalTok{    ax.scatter(Y\_mds[i, }\DecValTok{0}\NormalTok{], Y\_mds[i, }\DecValTok{1}\NormalTok{], color}\OperatorTok{=}\NormalTok{col, s}\OperatorTok{=}\DecValTok{120}\NormalTok{, edgecolors}\OperatorTok{=}\StringTok{\textquotesingle{}k\textquotesingle{}}\NormalTok{, zorder}\OperatorTok{=}\DecValTok{3}\NormalTok{)}
+\NormalTok{    ax.annotate(}\SpecialStringTok{f"}\SpecialCharTok{\{}\NormalTok{wl}\SpecialCharTok{\}}\SpecialStringTok{ nm"}\NormalTok{, (Y\_mds[i, }\DecValTok{0}\NormalTok{], Y\_mds[i, }\DecValTok{1}\NormalTok{]),}
+\NormalTok{                textcoords}\OperatorTok{=}\StringTok{"offset points"}\NormalTok{, xytext}\OperatorTok{=}\NormalTok{(}\DecValTok{6}\NormalTok{, }\DecValTok{4}\NormalTok{), fontsize}\OperatorTok{=}\DecValTok{8}\NormalTok{)}
+\NormalTok{ax.set\_xlabel(}\StringTok{"MDS dimension 1"}\NormalTok{)}
+\NormalTok{ax.set\_ylabel(}\StringTok{"MDS dimension 2"}\NormalTok{)}
+\NormalTok{ax.set\_title(}\StringTok{"Classical MDS of Ekman color similarities"}\NormalTok{)}
+\NormalTok{plt.tight\_layout()}
+\NormalTok{plt.show()}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{06-mds_files/figure-beamer/unnamed-chunk-6-1.pdf}}
+\end{block}
+
+\begin{block}{Validation with scikit-learn}
+\phantomsection\label{validation-with-scikit-learn}
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{mds\_sklearn }\OperatorTok{=}\NormalTok{ MDS(n\_components}\OperatorTok{=}\DecValTok{2}\NormalTok{, dissimilarity}\OperatorTok{=}\StringTok{\textquotesingle{}precomputed\textquotesingle{}}\NormalTok{, random\_state}\OperatorTok{=}\DecValTok{0}\NormalTok{, normalized\_stress}\OperatorTok{=}\VariableTok{False}\NormalTok{)}
+\NormalTok{Y\_sk }\OperatorTok{=}\NormalTok{ mds\_sklearn.fit\_transform(delta)}
+
+\NormalTok{fig, axes }\OperatorTok{=}\NormalTok{ plt.subplots(}\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{, figsize}\OperatorTok{=}\NormalTok{(}\DecValTok{12}\NormalTok{, }\DecValTok{5}\NormalTok{))}
+\ControlFlowTok{for}\NormalTok{ ax, Y, title }\KeywordTok{in} \BuiltInTok{zip}\NormalTok{(axes, [Y\_mds, Y\_sk], [}\StringTok{"Classical MDS (from scratch)"}\NormalTok{, }\StringTok{"sklearn MDS (metric)"}\NormalTok{]):}
+    \ControlFlowTok{for}\NormalTok{ i, (wl, col) }\KeywordTok{in} \BuiltInTok{enumerate}\NormalTok{(}\BuiltInTok{zip}\NormalTok{(wavelengths, colors)):}
+\NormalTok{        ax.scatter(Y[i, }\DecValTok{0}\NormalTok{], Y[i, }\DecValTok{1}\NormalTok{], color}\OperatorTok{=}\NormalTok{col, s}\OperatorTok{=}\DecValTok{120}\NormalTok{, edgecolors}\OperatorTok{=}\StringTok{\textquotesingle{}k\textquotesingle{}}\NormalTok{, zorder}\OperatorTok{=}\DecValTok{3}\NormalTok{)}
+\NormalTok{        ax.annotate(}\SpecialStringTok{f"}\SpecialCharTok{\{}\NormalTok{wl}\SpecialCharTok{\}}\SpecialStringTok{"}\NormalTok{, (Y[i, }\DecValTok{0}\NormalTok{], Y[i, }\DecValTok{1}\NormalTok{]),}
+\NormalTok{                    textcoords}\OperatorTok{=}\StringTok{"offset points"}\NormalTok{, xytext}\OperatorTok{=}\NormalTok{(}\DecValTok{5}\NormalTok{, }\DecValTok{3}\NormalTok{), fontsize}\OperatorTok{=}\DecValTok{8}\NormalTok{)}
+\NormalTok{    ax.set\_title(title)}
+\NormalTok{    ax.set\_xlabel(}\StringTok{"Dim 1"}\NormalTok{)}
+\NormalTok{    ax.set\_ylabel(}\StringTok{"Dim 2"}\NormalTok{)}
+\NormalTok{plt.tight\_layout()}
+\NormalTok{plt.show()}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{06-mds_files/figure-beamer/unnamed-chunk-7-3.pdf}}
+\end{block}
+
+\begin{block}{Remarks}
+\phantomsection\label{remarks-2}
+\begin{enumerate}
+\tightlist
+\item
+  \textbf{Double centering} converts the squared dissimilarity matrix
+  into the Gram matrix \(B = -\frac{1}{2}JD^2J\), whose
+  eigendecomposition directly yields the embedding.
+\item
+  \textbf{Positive eigenvalues only}: when dissimilarities are not
+  perfectly Euclidean, some eigenvalues are negative. Retaining only
+  positive ones gives a valid (if approximate) embedding.
+\item
+  \textbf{Circular structure}: the Ekman color data embeds onto a
+  roughly circular arc, reflecting the spectral ordering of wavelengths
+  --- colors close in wavelength are similar, and the embedding captures
+  this topology.
+\item
+  \textbf{Equivalence with PCA}: on Euclidean data, classical MDS and
+  PCA yield identical embeddings (up to rotation). Here, the
+  non-Euclidean character of the color similarities means the two
+  methods can differ.
+\end{enumerate}
+
+\end{tcolorbox}
+\end{block}
+\end{frame}
+
+\section{t-SNE}\label{t-sne}
+
+\begin{frame}{t-SNE}
+Variation of Stochastic Neighbor Embedding
+
+\begin{itemize}
+\tightlist
+\item
+  easier to optimize,
+\item
+  produces significantly better visualizations by reducing the tendency
+\item
+  scalable: for very large data sets, t-SNE can use random walks on
+  neighborhood graphs
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Stochastic Neighbor Embedding}
+\phantomsection\label{stochastic-neighbor-embedding}
+Stochastic Neighbor Embedding (SNE) converts distances into conditional
+probabilities that represent similarities
+
+\begin{block}{Conditional probabilities \(p_{j|i}\)}
+\phantomsection\label{conditional-probabilities-p_ji}
+\[
+p_{j|i} = \frac{\exp(-\|x_i - x_j\|^2/(2\sigma_i^2))}{\sum_{k\neq i} \exp(-\|x_i
+- x_k\|^2 / 2 \sigma_i^2)}\,.
+\]
+\end{block}
+
+\begin{block}{Interpretation}
+\phantomsection\label{interpretation}
+Probability that \(x_i\) would pick \(x_j\) as its neighbor if neighbors
+were picked in proportion to their probability density under a Gaussian
+centered at \(x_i\):
+\end{block}
+\end{frame}
+
+\begin{frame}{Stochastic Neighbor Embedding}
+\phantomsection\label{stochastic-neighbor-embedding-1}
+similar conditional probability between the \(y_i\), which we denote by
+\(q_{j|i}\).
+
+\begin{block}{Conditional probabilities, \(q_{j|i}\)}
+\phantomsection\label{conditional-probabilities-q_ji}
+\[
+q_{j|i} = \frac{\exp(-\|y_i - y_j\|^2)}{\sum_{k \neq i} \exp(-\|y_i
+-y_k\|^2)}\,.
+\] with \(q_{i|i}=0\).
+\end{block}
+
+\begin{block}{SNE can also be applied directly to similarity data}
+\phantomsection\label{sne-can-also-be-applied-directly-to-similarity-data}
+provided similarities can be interpreted as conditional probabilities we
+set
+\end{block}
+\end{frame}
+
+\begin{frame}{Cost function}
+\phantomsection\label{cost-function}
+A natural measure of the faithfulness with which \(q_{j|i}\) models
+\(p_{j|i}\) is the Kullback-Leibler divergence (equal to the
+cross-entropy up to an additive constant).
+
+\[
+C = \sum_i KL(P_i\|Q_i) = \sum_i \sum_j p_{j|i} \log
+\frac{p_{j|i}}{q_{j|i}}\,,
+\]
+
+the SNE cost function focuses on retaining the local structure of the
+data in the map (for \emph{reasonable values of the variance} of the
+Gaussian in the high-dimensional space).
+\end{frame}
+
+\begin{frame}{Selecting the variance \(\sigma_i\)}
+\phantomsection\label{selecting-the-variance-sigma_i}
+SNE performs a binary search for the value of \(\sigma_i\) that produces
+a \(P_i\) with a fixed perplexity that is specified by the user
+
+\begin{block}{Perplexity}
+\phantomsection\label{perplexity}
+\[
+Perp(P_i) = 2^{H(P_i)}\,,
+\] where \(H(P_i)\) is the Shannon entropy of \(P_i\) measured in bits
+
+\[
+H(P_i) = - \sum_j p_{j|i} \log_2 p_{j|i}\,.
+\]
+\end{block}
+
+\begin{block}{Remarks}
+\phantomsection\label{remarks-3}
+\begin{itemize}
+\tightlist
+\item
+  the perplexity increases monotonically with the variance \(\sigma_i\)
+\item
+  smooth measure of the effective number of neighbors
+\item
+  Typical values are between 5 and 50.
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Gradient descent}
+\phantomsection\label{gradient-descent}
+\begin{block}{Gradient}
+\phantomsection\label{gradient}
+\[
+\frac{\partial C}{\partial y_i} = 2 \sum_j (p_{j|i} - q_{j|i} + p_{i|j} -
+q_{i|j})(y_i - y_j)\,.
+\]
+\end{block}
+
+\begin{block}{Interpretation}
+\phantomsection\label{interpretation-1}
+The gradient may be interpreted as the resultant force created by a
+\emph{set of springs} between the map point \(y_i\) and all other map
+points \(y_j\).
+
+\begin{itemize}
+\tightlist
+\item
+  force exerted by the spring between \(y_i\) and \(y_j\) is
+  proportional to its length
+\item
+  also proportional to its stiffness \((p_{j|i} -
+  q_{j|i} + p_{i|j} + q_{i|j})\)
+\end{itemize}
+\end{block}
+
+\begin{block}{Initialisation}
+\phantomsection\label{initialisation}
+\(n\) points randomly sampled from an isotropic Gaussian with small
+variance that is centered around the origin
+\end{block}
+\end{frame}
+
+\begin{frame}{Gradient in practice}
+\phantomsection\label{gradient-in-practice}
+\begin{itemize}
+\tightlist
+\item
+  To speed up the optimization and to avoid poor local minima, a
+  relatively large momentum term is added to the gradient:
+\end{itemize}
+
+\[
+\mathcal{Y}^{(t)} = \mathcal{Y}^{(t-1)} + \eta \frac{\partial C}{\partial
+\mathcal{Y}} + \alpha(t) \left( \mathcal{Y}^{(t-1)} - \mathcal{Y}^{(t-2)}\right)\,,
+\]
+
+where \(\mathcal{Y}^{(t)}\) indicates the solution at iteration \(t\),
+\(\eta\) indicates the learning rate, and \(\alpha(t)\) represents the
+momentum at iteration \(t\).
+
+\begin{itemize}
+\tightlist
+\item
+  In addition, in the early stages of the optimization, Gaussian noise
+  is added to the map points after each iteration. Gradually reducing
+  the variance of this noise performs a type of simulated annealing
+\end{itemize}
+\end{frame}
+
+\begin{frame}{t-Distributed Stochastic Neighbor Embedding}
+\phantomsection\label{t-distributed-stochastic-neighbor-embedding}
+\begin{itemize}
+\tightlist
+\item
+  cost function of SNE is difficult to optimize
+\item
+  t-SNE suffers from the ``crowding problem''
+\end{itemize}
+
+\begin{block}{t-SNE vs SNE}
+\phantomsection\label{t-sne-vs-sne}
+\begin{enumerate}
+\tightlist
+\item
+  Uses a symmetrized version of the SNE cost function with simpler
+  gradients
+\item
+  Student-t distribution rather than a Gaussian to compute the
+  similarity between two points \emph{in the low dimensional space}.
+\end{enumerate}
+\end{block}
+\end{frame}
+
+\begin{frame}{Symmetric SNE}
+\phantomsection\label{symmetric-sne}
+\[
+C = KL(P\|Q) = \sum_i \sum_j p_{ij} \log \frac{p_{ij}}{q_{ij}}\,,
+\]
+
+where \(p_{ii}\) and \(q_{ii}\) to zero.
+
+\begin{itemize}
+\tightlist
+\item
+  \(p_{ij} = p_{ji}\) and
+\item
+  \(q_{ij} = q_{ji}\) for all \(i, j\).
+\end{itemize}
+
+\begin{block}{Joint probabilies \(p_{ij}\)}
+\phantomsection\label{joint-probabilies-p_ij}
+\[
+p_{ij} = \frac{\exp(-\|x_i - x_j\|^2/2\sigma^2)}{\sum_{k\neq l} \exp(-\|x_k -
+x_l\|^2/2\sigma^2)}\,
+\]
+\end{block}
+
+\begin{block}{Joint probabilies \(q_{ij}\)}
+\phantomsection\label{joint-probabilies-q_ij}
+\[
+q_{ij} = \frac{\exp(-\|x_i - x_j\|^2)}{\sum_{k\neq l} \exp(-\|x_k -
+x_l\|^2)}\,.
+\]
+\end{block}
+\end{frame}
+
+\begin{frame}{t-SNE}
+\phantomsection\label{t-sne-1}
+Problems when a high-dimensional datapoint \(x_i\) is an outlier, the
+values of \(p_{ij}\) are extremely small for all \(j\), so the location
+of its low-dimensional map point \(y_i\) has very little effect on the
+cost function.
+
+\begin{itemize}
+\tightlist
+\item
+  \(p_{ij} = \frac{p_{j|i} + p_{i|j}}{2n}\). ensures that
+  \(\sum_j p_{ij} >
+  \frac{1}{2n}\) \(\forall x_i\),
+\item
+  each \(x_i\) makes a significant contribution to the cost function.
+\end{itemize}
+
+\begin{block}{t-SNE Gradient}
+\phantomsection\label{t-sne-gradient}
+The main advantage of the symmetric version of SNE is the simpler form
+of its gradient, which is faster to compute. \[
+\frac{\partial C}{\partial y_i} = 4 \sum_j (p_{ij} - q_{ij})(y_i - y_j)\,.
+\]
+
+symmetric SNE produces maps that are just as good as asymmetric SNE
+\end{block}
+\end{frame}
+
+\begin{frame}{The Crowding Problem}
+\phantomsection\label{the-crowding-problem}
+\begin{quote}
+the area of the two-dimensional map that is available to accommodate
+moderately distant datapoints will not be nearly large enough compared
+with the area available to accommodate nearby datapoints.
+\end{quote}
+
+\begin{itemize}
+\item
+  Modeling the small distances accurately has detrimental effect on
+  moderate distances representation
+\item
+  the crowding problem is not specific to SNE
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Mismatched tails can compensate for mismatched
+dimensionalities}
+\phantomsection\label{mismatched-tails-can-compensate-for-mismatched-dimensionalities}
+\begin{block}{\(t\)-distribution for the \(q_{ij}\)}
+\phantomsection\label{t-distribution-for-the-q_ij}
+Student distribution with a single degree of freedom also known as a
+Cauchy distribution \[
+q_{ij} = \frac{(1+\|y_i - y_j\|^2)^{-1}}{\sum_{k \neq l}(1+\|y_k -
+y_t\|^2)^{-1}}
+\]
+\end{block}
+
+\begin{block}{Gradient}
+\phantomsection\label{gradient-1}
+\begin{equation}\phantomsection\label{eq-gradient-tsne}{
+\frac{\partial C}{\partial y_i} = 4 \sum_j (p_{ij} - q_{ij})(y_i -
+y_j)(1+\|y_i - y_j\|^2)^{-1}\,.
+}\end{equation}
+\end{block}
+\end{frame}
+
+\begin{frame}{Two optimization tricks}
+\phantomsection\label{two-optimization-tricks}
+\begin{block}{``Early compression''}
+\phantomsection\label{early-compression}
+\begin{itemize}
+\item
+  Force the map points to stay close together at the start of the
+  optimization.
+\item
+  Easy for clusters to move through one another and thus to explore the
+  space of solutions
+\item
+  implemented by adding an additional L2-penalty to the cost function
+  that is proportional
+\end{itemize}
+\end{block}
+
+\begin{block}{``Early exaggeration''}
+\phantomsection\label{early-exaggeration}
+Multiply all of the \(p_{ij}\)'s by, for example, 4, in the initial
+stages of the optimization.
+
+\begin{itemize}
+\tightlist
+\item
+  natural clusters in the data tend to form tight widely separated
+  clusters in the map.
+\item
+  creates a lot of relatively empty space in the map
+\item
+  makes it much easier for the clusters to move around relative to one
+  another
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Uniform manifold approximation and projection (UMAP)}
+\phantomsection\label{uniform-manifold-approximation-and-projection-umap}
+UMAP works directly with similarities and uses cross-entropy as a
+criterion.
+
+\begin{block}{Distance in high dimensional space}
+\phantomsection\label{distance-in-high-dimensional-space}
+\[
+v_{j|i} = \exp\left[(-d(x_i, xj ) - \rho_i)/\sigma_i\right]
+\]
+
+\begin{itemize}
+\tightlist
+\item
+  \(d (x_i, x_j)\) is the distance between \(x_i\) and \(x_j)\), which
+  UMAP does not require to be Euclidean.
+\item
+  \(\rho_i\) is the distance to the nearest neighbor of \(i\).
+\item
+  \(\sigma_i\) is the normalizing factor, which is chosen by a specific
+  Algorithm and plays a similar role to the perplexity-based calibration
+  of \(\sigma_i\) in t-SNE.
+\end{itemize}
+
+Symmetrization is carried out by fuzzy set union
+\[v_{ij} =v_{j|i} + v_{i|j} - v_{j|i}v_{i|j}\]
+\end{block}
+\end{frame}
+
+\begin{frame}{Uniform manifold approximation and projection (UMAP)}
+\phantomsection\label{uniform-manifold-approximation-and-projection-umap-1}
+\begin{block}{Low dimensional similarities}
+\phantomsection\label{low-dimensional-similarities}
+\[
+w_{ij}= (1 + a \|y_i - y_j\|^{2b}_2)^{-1}
+\] where \(a\) and \(b\) are user-defined positive values
+\end{block}
+
+\begin{block}{Cost function (cross-entropy)}
+\phantomsection\label{cost-function-cross-entropy}
+\[
+C_{UMAP} =
+\sum_{i\neq j} v_{ij} \log \frac{v_{ij}}{w_{ij}} + (1 - v_{ij} ) \log \frac{1 - v_{ij} }{1 - w_{ij}}
+\]
+
+Optimization process is done by stochastic gradient descent
+\end{block}
+\end{frame}
+
+\begin{frame}{UMAP vs t-SNE}
+\phantomsection\label{umap-vs-t-sne}
+In terms of performance,
+
+\begin{itemize}
+\tightlist
+\item
+  UMAP is often considered to produce more stable and consistent results
+  than t-SNE,
+\item
+  especially when dealing with large datasets.
+\end{itemize}
+
+On the other hand,
+
+\begin{itemize}
+\tightlist
+\item
+  t-SNE is often considered to produce more visually appealing results,
+\item
+  especially when dealing with small datasets.
+\end{itemize}
+\end{frame}
+
+
+
+
+\end{document}
